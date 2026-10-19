@@ -64,7 +64,7 @@ sed -i '/check_signature/d' /etc/opkg.conf
 sed -i '/REDIRECT --to-ports 53/d' /etc/firewall.user
 
 sed -i '/DISTRIB_REVISION/d' /etc/openwrt_release
-echo "DISTRIB_REVISION='R26.04.1'" >> /etc/openwrt_release
+echo "DISTRIB_REVISION='R26.10.0'" >> /etc/openwrt_release
 sed -i '/DISTRIB_DESCRIPTION/d' /etc/openwrt_release
 
 if [ x"${OEM_PASSWORD}" != x"" ]; then

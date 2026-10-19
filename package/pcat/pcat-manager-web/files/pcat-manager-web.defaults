@@ -1,0 +1,22 @@
+#!/bin/sh
+# Drop rc.d links left behind by a previous START priority.
+#
+# enable() in /etc/rc.common only does `ln -sf` for the current priority; it
+# never removes the link a previous one created. This service moved from
+# START=59 to START=13, and sysupgrade restores /etc/rc.d from the config backup
+# over the new squashfs, so an upgraded unit would carry both
+# S59pcat-manager-web and S13pcat-manager-web -- starting the daemon twice, or
+# at least leaving the enable state ambiguous.
+#
+# uci-defaults scripts are deleted once they exit 0, so this runs once per
+# upgraded unit and then goes away.
+
+for f in /etc/rc.d/S[0-9][0-9]pcat-manager-web; do
+	[ -e "$f" ] || continue
+	case "$f" in
+	/etc/rc.d/S13pcat-manager-web) ;;
+	*) rm -f "$f" ;;
+	esac
+done
+
+exit 0

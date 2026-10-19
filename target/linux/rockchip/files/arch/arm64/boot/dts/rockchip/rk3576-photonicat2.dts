@@ -197,6 +197,52 @@
 		};
 	};
         
+	/*
+	 * Voice PCM to the cellular module. Schematic p24: the M.2 slot's PCM
+	 * pins run through 22R series resistors straight to SAI2 M0 -- no codec
+	 * chip:
+	 *   PCM_SYNC <-> SAI2_LRCK_M0    PCM_CLK <-> SAI2_SCLK_M0
+	 *   PCM_OUT  --> SAI2_SDI_M0     PCM_IN  <-- SAI2_SDO_M0
+	 * Only modules that wire PCM on these pins can do voice -- Quectel
+	 * RM500U / EM05. The FM350 does not, so with an FM350 fitted the card
+	 * exists but records silence. Quectel's default digital-audio config
+	 * (AT+QDAI=1) is master, short frame sync, 2.048MHz, 8kHz, 16-bit
+	 * linear: the module drives PCM_CLK/PCM_SYNC during a call, the SAI is
+	 * clock consumer, and the format is dsp_a. If audio ever comes out
+	 * bit-shifted, dsp_b is the first thing to try. bt-sco is the stock
+	 * dummy codec for a codecless PCM link; DAI 1 is the wideband one
+	 * (8k/16k, S16_LE, mono).
+	 */
+	bt_sco_codec: bt-sco-codec {
+		compatible = "linux,bt-sco";
+		#sound-dai-cells = <1>;
+	};
+
+	modem_sound: modem-sound {
+		compatible = "simple-audio-card";
+		simple-audio-card,name = "modem";
+		simple-audio-card,format = "dsp_a";
+		/*
+		 * Drive TX on the opposite bit-clock edge to the modem's sampling
+		 * edge. Receive is forgiving -- the SAI samples slot 0 with its own
+		 * margin, which is why downlink was perfect from the start -- but
+		 * transmit has to meet the module's setup/hold, and getting that
+		 * edge wrong gives audio that is briefly right and then degrades,
+		 * which is exactly what the far end reported.
+		 */
+		simple-audio-card,bitclock-inversion;
+		simple-audio-card,bitclock-master = <&modem_snd_codec>;
+		simple-audio-card,frame-master = <&modem_snd_codec>;
+
+		simple-audio-card,cpu {
+			sound-dai = <&sai2>;
+		};
+
+		modem_snd_codec: simple-audio-card,codec {
+			sound-dai = <&bt_sco_codec 1>;
+		};
+	};
+
 	battery: battery {
 		compatible = "simple-battery";
 		device-chemistry = "lithium-ion";
@@ -290,8 +336,6 @@
 
 	pcat-usb-wdt {
 		compatible = "pcat-usb-watchdog";
-		pinctrl-names = "default";
-		pinctrl-0 = <&usb_hub_reset>;
 		reset-gpios = <&gpio3 RK_PB0 GPIO_ACTIVE_LOW>;
 		target-vid = <0x05e3>;
 		target-pid = <0x0610>;
@@ -348,6 +392,22 @@
 	tx_delay = <0x20>;
 	/* rx_delay = <0x3f>; */
 
+	/*
+	 * The core reports NRVF = 0 ("Number of Extended VLAN Tag Filters: 0"),
+	 * but dwmac4_get_num_vlan() maps that to num_vlan = 1, so stmmac programs
+	 * a perfect-filter register the core does not implement. Every write then
+	 * spins the full readl_poll_timeout(..., 1000, 500000) = 500 ms waiting
+	 * for an OB bit that never clears:
+	 *
+	 *   eth0: Timeout accessing MAC_VLAN_Tag_Filter
+	 *   eth0: failed to kill vid 0081/0
+	 *
+	 * Measured 0.5 s on the boot path and 0.9 s across both MACs on the
+	 * shutdown path. VLAN hash filtering is what this core actually has, so
+	 * dropping the perfect filter costs nothing here.
+	 */
+	snps,no-vlhash;
+
 	status = "okay";
 };
 
@@ -366,6 +426,9 @@
 
 	tx_delay = <0x20>;
 	/* rx_delay = <0x3f>; */
+
+	/* Same broken perfect VLAN filter as &gmac0 — see the note there. */
+	snps,no-vlhash;
 
 	status = "okay";
 };
@@ -744,6 +807,7 @@
 		assigned-clocks = <&cru REFCLKO25M_GMAC0_OUT>;
 		assigned-clock-rates = <25000000>;
 		realtek,led-data = <0x6d60>;
+		realtek,aldps-enable;
 		pinctrl-names = "default";
 		pinctrl-0 = <&gmac0_rst>;
 		reset-assert-us = <20000>;
@@ -758,6 +822,7 @@
 		reg = <0x1>;
 		clocks = <&cru REFCLKO25M_GMAC1_OUT>;
 		realtek,led-data = <0x6d60>;
+		realtek,aldps-enable;
 		pinctrl-names = "default";
 		pinctrl-0 = <&gmac1_rst>;
 		reset-assert-us = <20000>;
@@ -767,6 +832,17 @@
 };
 
 &pinctrl {
+	/*
+	 * Hog the hub reset pin config: V4.2 boards have no external pull on
+	 * HUB_RST_n (R413/C149 DNP), so until something defines the pin the
+	 * GL3523's RESETB floats. Hogging applies the pull-up when pinctrl
+	 * probes rather than when pcat-usb-wdt probes ~0.4s later. Must stay
+	 * a pin-config hog, not a gpio-hog -- pcat-usb-wdt still owns the
+	 * line via reset-gpios.
+	 */
+	pinctrl-names = "default";
+	pinctrl-0 = <&usb_hub_reset>;
+
 	gmac {
 		gmac0_rst: gmac0-rst {
 			rockchip,pins = <0 RK_PD2 RK_FUNC_GPIO &pcfg_pull_none>;
@@ -1115,6 +1191,21 @@
 	hdmi_out_con: endpoint {
 		remote-endpoint = <&hdmi_con_in>;
 	};
+};
+
+&sai2 {
+	/*
+	 * The RM500U clocks this link at 2.048MHz against a 16kHz frame sync:
+	 * 128 bit-clocks per frame carrying one 16-bit sample in slot 0. The
+	 * SAI is a clock consumer here, so it has to be told the frame is 8
+	 * slots wide (8 * 16 * 1 channel = 128) -- otherwise transmit keeps
+	 * shifting for the whole frame and drains playback exactly 8x too
+	 * fast, which the far end hears as fast bursts of audio separated by
+	 * underruns. Receive is unaffected either way because the SAI latches
+	 * the first slot, which is where the module puts the audio.
+	 */
+	rockchip,frame-width-ratio = <8>;
+	status = "okay";
 };
 
 &sai6 {

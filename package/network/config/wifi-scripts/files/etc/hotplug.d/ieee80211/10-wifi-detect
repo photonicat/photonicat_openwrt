@@ -4,7 +4,7 @@ if [ ! -f "/etc/pcat-wlan-init-completed" ]; then
 	exit 0
 fi
 
-[ "${ACTION}" = "add" ] && {\
+[ "${ACTION}" = "add" ] && [ -f /etc/board.json ] && {
 	/sbin/wifi config
 	ubus call network.wireless retry
 }

@@ -18,6 +18,26 @@ if [ -f "/usr/share/pcat-manager-web/oem.txt" ]; then
     source /usr/share/pcat-manager-web/oem.txt
 fi
 
+# A wireless config already carrying a non-stock SSID is a working setup --
+# the customer's, or this script's own earlier run -- and must never be
+# destroyed. This script re-runs on every boot until the caller's one-shot
+# latch lands (pcat-firstrun.sh), and the WiFi card is not reliably
+# enumerated at boot on this hub: bailing out on a cardless boot used to
+# leave the latch unset, so the NEXT boot wiped whatever the customer had
+# configured in between. Touch the ready marker so the latch can land.
+if [ -f /etc/config/wireless ]; then
+    for _SSID in $(uci -q show wireless | sed -n "s/^wireless\.[^.]*\.ssid='\(.*\)'/\1/p"); do
+        case "${_SSID}" in
+        OpenWrt|LEDE)
+            ;;
+        *)
+            touch /tmp/pcat-wifi-ready.tmp
+            exit 0
+            ;;
+        esac
+    done
+fi
+
 EMMC_SERIAL_RAW="$(cat /sys/bus/mmc/devices/mmc0:0001/serial 2>/dev/null | awk '{print tolower($0)}')"
 EMMC_SERIAL="${EMMC_SERIAL_RAW:2:8}"
 
@@ -96,6 +116,13 @@ if [ x"${WIFI_DEVICE}" = x"" ]; then
 fi
 
 if [ x"${WIFI_DEVICE}" = x"" ]; then
+    exit 0
+fi
+
+# photonicat2: the factory AP belongs on the internal USB card. If only the
+# PCIe card showed up, do not brand it as a 2.4GHz radio0 -- leave the
+# config alone and let the next boot try again with the card enumerated.
+if [ x"${SCAN_INTERNAL_USB_WLAN}" = x"1" -a x"${MACADDR}" = x"" ]; then
     exit 0
 fi
 

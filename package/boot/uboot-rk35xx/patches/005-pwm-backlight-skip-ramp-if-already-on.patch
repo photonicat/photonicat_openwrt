@@ -1,0 +1,53 @@
+pwm_backlight: do not wait 120ms for a rail that was already on
+
+pwm_backlight_enable() runs mdelay(120) unconditionally whenever the node has
+a power-supply, on the assumption that the call just switched the rail on and
+it needs to ramp.
+
+That is often false. On the photonicat2 the backlight's supply is:
+
+	vcc_5v0_sys: vcc5v0-sys {
+		compatible = "regulator-fixed";
+		regulator-always-on;
+		regulator-boot-on;
+		/* no gpio / enable-gpios */
+	};
+
+An always-on fixed rail with nothing to switch, so regulator_set_enable() is a
+no-op and the 120ms is spent waiting for a rail that came up before the SoC
+started executing. It measured 120ms of a 304ms SPI panel probe, on the boot
+critical path.
+--- a/drivers/video/pwm_backlight.c
++++ b/drivers/video/pwm_backlight.c
+@@ -31,19 +31,30 @@
+ 	struct pwm_backlight_priv *priv = dev_get_priv(dev);
+ 	struct dm_regulator_uclass_platdata *plat;
+ 	uint duty_cycle;
++	int was_on = 0;
+ 	int ret;
+ 
+ 	if (priv->reg) {
+ 		plat = dev_get_uclass_platdata(priv->reg);
+ 		debug("%s: Enable '%s', regulator '%s'/'%s'\n", __func__,
+ 		      dev->name, priv->reg->name, plat->name);
++		/*
++		 * Only pay the ramp delay if this call actually turned the rail
++		 * on. An always-on fixed regulator with no enable GPIO cannot be
++		 * switched at all, so regulator_set_enable() is a no-op and the
++		 * 120ms was spent waiting for a rail that came up long before
++		 * the SoC started executing.
++		 */
++		was_on = regulator_get_enable(priv->reg);
++
+ 		ret = regulator_set_enable(priv->reg, true);
+ 		if (ret) {
+ 			debug("%s: Cannot enable regulator for PWM '%s'\n",
+ 			      __func__, dev->name);
+ 			return ret;
+ 		}
+-		mdelay(120);
++		if (was_on <= 0)
++			mdelay(120);
+ 	}
+ 
+ 	ret = pwm_set_invert(priv->pwm, priv->channel, priv->polarity);

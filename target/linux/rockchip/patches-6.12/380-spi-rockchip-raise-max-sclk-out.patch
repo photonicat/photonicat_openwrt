@@ -1,0 +1,36 @@
+From: Yiling Cao <yiling.cao@gmail.com>
+Subject: [PATCH] spi: rockchip: raise MAX_SCLK_OUT to 100MHz
+
+The rockchip SPI driver hard-caps the output clock at 50 MHz with
+MAX_SCLK_OUT, a limit inherited from older rk3x silicon. On the RK3576
+the SPI controller clock (clk_spi1) runs at 198 MHz and the baud-rate
+divider minimum (BAUDR_SCKDV_MIN = 2) allows an SCLK of up to 99 MHz, so
+the 50 MHz cap leaves roughly half the available bandwidth unused.
+
+The photonicat2 drives a GC9307 SPI display where the per-frame transfer
+time is bus-bound; the 50 MHz cap pins full-frame writes at ~16 ms
+(~61 fps). Raising the cap to 100 MHz lets max_speed_hz become
+min(198MHz/2, 100MHz) = 99 MHz, roughly doubling display throughput.
+
+max_speed_hz is still clamped by min() against rs->freq / BAUDR_SCKDV_MIN,
+so this only unlocks the divider the hardware already supports; individual
+slaves remain limited by their own spi-max-frequency.
+
+Signed-off-by: Yiling Cao <yiling.cao@gmail.com>
+---
+ drivers/spi/spi-rockchip.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+--- a/drivers/spi/spi-rockchip.c
++++ b/drivers/spi/spi-rockchip.c
+@@ -229,8 +229,8 @@
+ #define RXDMA					(1 << 0)
+ #define TXDMA					(1 << 1)
+
+-/* sclk_out: spi host internal logic in rk3x can support 50Mhz */
+-#define MAX_SCLK_OUT				50000000U
++/* sclk_out: rk3576 SPI controller supports the clk_spi/2 divider (~99MHz) */
++#define MAX_SCLK_OUT				100000000U
+
+ /*
+  * SPI_CTRLR1 is 16-bits, so we should support lengths of 0xffff + 1. However,

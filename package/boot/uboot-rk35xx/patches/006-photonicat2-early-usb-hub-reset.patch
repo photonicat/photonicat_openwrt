@@ -1,0 +1,130 @@
+From: Yiling Cao <yiling.cao@gmail.com>
+Subject: [PATCH] rockchip: photonicat2: pulse the USB hub reset from U-Boot
+
+Give the GL3523 its one reset from board_late_init (~0.65s wall time), a
+10ms assert-release, instead of from the kernel driver at ~1.6s wall. The
+hub then does its ~1.1s SPI firmware load while the kernel is still
+decompressing, and is attached and settled before xhci-hcd registers at
+~2.3s wall -- the same geometry as a runtime controller rebind, where the
+hub enumerates in 258ms.
+
+The kernel driver still performs its own probe-time pulse regardless:
+r7885 let the kernel skip when U-Boot had pulsed, and a hub that
+finished its SPI config load before xhci-hcd registered was never seen
+at all -- no retry ladder, nothing until the watchdog's 30s recovery
+pulse. So the real value of this patch is (a) HUB_RST_n gets a driven,
+defined level from ~0.5s wall -- V1.2 boards have no external pull, the
+net floats until software drives it -- and (b) the console line plus the
+pcat_usb_hub_reset=done bootargs flag record that the early release
+happened, which the kernel may log but must not act on.
+
+The flag cannot be appended from board_late_init itself: boot.scr does a
+fresh "setenv bootargs ..." afterwards, which wipes anything env_update'd
+earlier (verified on the board -- the r7882 build pulsed but the flag
+never reached /proc/cmdline). It is therefore appended from
+board_fdt_chosen_bootargs(), the bootm-time hook that composes the final
+bootargs -- the same reason androidboot.fwver survives to the kernel.
+
+10ms is comfortably inside spec now that C149 is off the board: the GL3523
+internal power-good reset is ~40us, and Genesys only asks that an external
+reset outlast it. (With the original 1uF on the line, anything much under
+1ms could not even discharge the net -- see the kernel driver's history.)
+
+The node lives in the u-boot dtsi and the code no-ops on any board without
+it, so the other rk35xx variants built from this tree are unaffected. The
+node must carry u-boot,dm-pre-reloc: this tree fdtgreps even the u-boot
+proper control DTB down to marked nodes (dts/Makefile cmd_fdtgrep_uboot,
+180K -> 19K), so an unmarked node silently never reaches ofnode_path --
+found the hard way on the r7884 board, hence also the console line that
+reports the pulse/failure. A
+warm reboot leaves the line released across the handoff (rockchip GPIO
+registers survive reboot), so the pulse here is also the only reset the
+hub gets on a warm boot.
+
+--- a/arch/arm/dts/rk3576-photonicat2-u-boot.dtsi
++++ b/arch/arm/dts/rk3576-photonicat2-u-boot.dtsi
+@@ -120,3 +120,14 @@
+ &sfc0 {
+ 	status = "disabled";
+ };
++
++/ {
++	usb-hub-reset {
++		compatible = "pcat,usb-hub-reset";
++		reset-gpios = <&gpio3 RK_PB0 GPIO_ACTIVE_LOW>;
++		/* This tree fdtgreps the u-boot proper DTB down to marked
++		 * nodes (dts/Makefile cmd_fdtgrep_uboot); without this the
++		 * node never reaches the control FDT and ofnode_path fails. */
++		u-boot,dm-pre-reloc;
++	};
++};
+--- a/arch/arm/mach-rockchip/board.c
++++ b/arch/arm/mach-rockchip/board.c
+@@ -63,6 +63,12 @@
+ 
+ #include <spi.h>
+ 
++#include <asm/gpio.h>
++#include <dm/ofnode.h>
++
++/* set once board_late_init has pulsed the pcat USB hub reset */
++static bool pcat_hub_reset_done;
++
+ #ifdef CONFIG_ARM64
+ static ulong orig_images_ep;
+ #endif
+@@ -482,6 +488,38 @@ int board_late_init(void)
+ #ifdef CONFIG_ROCKCHIP_EINK_DISPLAY
+ 	rockchip_eink_show_uboot_logo();
+ #endif
++	/*
++	 * Boards with a /usb-hub-reset node get their onboard USB hub reset
++	 * pulsed here rather than by the kernel: released this early, the
++	 * hub's firmware load overlaps the kernel boot and the hub is on the
++	 * bus before xhci-hcd ever scans. A bootargs flag tells the kernel
++	 * driver to skip its own pulse; without it (old bootloader) the
++	 * kernel resets the hub itself as before. Skipped silently on boards
++	 * without the node. Only the flag variable is set here: boot.scr
++	 * rewrites env bootargs after board_late_init, so the flag itself is
++	 * appended in board_fdt_chosen_bootargs(), which runs at bootm time.
++	 */
++	{
++		struct gpio_desc hub_rst;
++		ofnode np = ofnode_path("/usb-hub-reset");
++		int ret;
++
++		if (ofnode_valid(np)) {
++			/* Request already-asserted so the pin never blips
++			 * released between request and pulse on a cold boot. */
++			ret = gpio_request_by_name_nodev(np, "reset-gpios", 0,
++							 &hub_rst,
++							 GPIOD_IS_OUT |
++							 GPIOD_IS_OUT_ACTIVE);
++			if (!ret) {
++				mdelay(10);
++				dm_gpio_set_value(&hub_rst, 0);
++				pcat_hub_reset_done = true;
++			}
++			printf("pcat: usb hub reset %s (%d)\n",
++			       ret ? "FAILED" : "done", ret);
++		}
++	}
+ #ifdef CONFIG_PCAT_SPI_DISPLAY
+ 	struct udevice *dev = NULL;
+ 	int ret;
+@@ -1425,6 +1463,15 @@ char *board_fdt_chosen_bootargs(void *fdt)
+ 	bootargs_add_fwver(verbose);
+ 	bootargs_add_android(verbose);
+ 
++	/*
++	 * Appended here and not in board_late_init, where the pulse happens:
++	 * boot.scr does a fresh "setenv bootargs ..." after late init, wiping
++	 * anything added earlier. This hook runs on the final bootargs, the
++	 * same reason androidboot.fwver above survives.
++	 */
++	if (pcat_hub_reset_done)
++		env_update("bootargs", "pcat_usb_hub_reset=done");
++
+ 	/*
+ 	 * Initrd fixup: remove unused "initrd=0x...,0x...",
+ 	 * this for compatible with legacy parameter.txt

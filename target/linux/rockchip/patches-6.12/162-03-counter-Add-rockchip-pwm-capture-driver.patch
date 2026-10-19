@@ -56,7 +56,7 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +obj-$(CONFIG_ROCKCHIP_PWM_CAPTURE)	+= rockchip-pwm-capture.o
 --- /dev/null
 +++ b/drivers/counter/rockchip-pwm-capture.c
-@@ -0,0 +1,306 @@
+@@ -0,0 +1,307 @@
 +// SPDX-License-Identifier: GPL-2.0-or-later
 +/*
 + * Copyright (c) 2025 Collabora Ltd.
@@ -86,31 +86,18 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +struct rockchip_pwm_capture {
 +	struct rockchip_mfpwm_func *pwmf;
 +	struct counter_device *counter;
-+	bool is_enabled;
-+	spinlock_t enable_lock;
 +};
 +
-+/*
-+ * Channel 0 receives a state changed notification whenever the LPC interrupt
-+ * fires.
-+ *
-+ * Channel 1 receives a state changed notification whenever the HPC interrupt
-+ * fires.
-+ */
 +static struct counter_signal rkpwmc_signals[] = {
 +	{
 +		.id = 0,
-+		.name = "Channel 0"
-+	},
-+	{
-+		.id = 1,
-+		.name = "Channel 1"
++		.name = "PWM Clock"
 +	},
 +};
 +
 +static const enum counter_synapse_action rkpwmc_hpc_lpc_actions[] = {
 +	COUNTER_SYNAPSE_ACTION_BOTH_EDGES,
-+
++	COUNTER_SYNAPSE_ACTION_NONE,
 +};
 +
 +static struct counter_synapse rkpwmc_pwm_synapses[] = {
@@ -119,16 +106,32 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +		.num_actions = ARRAY_SIZE(rkpwmc_hpc_lpc_actions),
 +		.signal = &rkpwmc_signals[0]
 +	},
-+	{
-+		.actions_list = rkpwmc_hpc_lpc_actions,
-+		.num_actions = ARRAY_SIZE(rkpwmc_hpc_lpc_actions),
-+		.signal = &rkpwmc_signals[1]
-+	},
 +};
 +
 +static const enum counter_function rkpwmc_functions[] = {
 +	COUNTER_FUNCTION_INCREASE,
 +};
++
++static inline bool rkpwmc_is_enabled(struct rockchip_mfpwm_func *pwmf)
++{
++	return mfpwm_get_mode(pwmf) == PWMV4_MODE_CAPTURE;
++}
++
++static bool rkpwmc_acquire_if_enabled(struct rockchip_pwm_capture *pc)
++{
++	int ret;
++
++	ret = mfpwm_acquire(pc->pwmf);
++	if (ret < 0)
++		return false;
++
++	if (rkpwmc_is_enabled(pc->pwmf))
++		return true;
++
++	mfpwm_release(pc->pwmf);
++
++	return false;
++}
 +
 +static int rkpwmc_enable_read(struct counter_device *counter,
 +			       struct counter_count *count,
@@ -136,9 +139,7 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +{
 +	struct rockchip_pwm_capture *pc = counter_priv(counter);
 +
-+	guard(spinlock)(&pc->enable_lock);
-+
-+	*enable = pc->is_enabled;
++	*enable = rkpwmc_is_enabled(pc->pwmf);
 +
 +	return 0;
 +}
@@ -150,13 +151,11 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +	struct rockchip_pwm_capture *pc = counter_priv(counter);
 +	int ret;
 +
-+	guard(spinlock)(&pc->enable_lock);
++	ret = mfpwm_acquire(pc->pwmf);
++	if (ret)
++		return ret;
 +
-+	if (!!enable != pc->is_enabled) {
-+		ret = mfpwm_acquire(pc->pwmf);
-+		if (ret)
-+			return ret;
-+
++	if (!!enable != rkpwmc_is_enabled(pc->pwmf)) {
 +		if (enable) {
 +			mfpwm_reg_write(pc->pwmf->base, PWMV4_REG_ENABLE,
 +					 PWMV4_EN(false));
@@ -179,8 +178,6 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +			ret = mfpwm_acquire(pc->pwmf);
 +			if (ret)
 +				goto err_unprotect_pwm_clk;
-+
-+			pc->is_enabled = true;
 +		} else {
 +			mfpwm_reg_write(pc->pwmf->base, PWMV4_REG_INT_EN,
 +					 PWMV4_INT_LPC_W(false) |
@@ -189,12 +186,11 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +					 PWMV4_EN(false) | PWMV4_CLK_EN(false));
 +			clk_rate_exclusive_put(pc->pwmf->core);
 +			clk_disable(pc->pwmf->core);
-+			pc->is_enabled = false;
 +			mfpwm_release(pc->pwmf);
 +		}
-+
-+		mfpwm_release(pc->pwmf);
 +	}
++
++	mfpwm_release(pc->pwmf);
 +
 +	return 0;
 +
@@ -220,7 +216,7 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +static struct counter_count rkpwmc_counts[] = {
 +	{
 +		.id = COUNT_LPC,
-+		.name = "PWM core clock cycles during which the signal was low",
++		.name = "Low Polarity Capture",
 +		.functions_list = rkpwmc_functions,
 +		.num_functions = ARRAY_SIZE(rkpwmc_functions),
 +		.synapses = rkpwmc_pwm_synapses,
@@ -230,7 +226,7 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +	},
 +	{
 +		.id = COUNT_HPC,
-+		.name = "PWM core clock cycles during which the signal was high",
++		.name = "High Polarity Capture",
 +		.functions_list = rkpwmc_functions,
 +		.num_functions = ARRAY_SIZE(rkpwmc_functions),
 +		.synapses = rkpwmc_pwm_synapses,
@@ -245,19 +241,22 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +{
 +	struct rockchip_pwm_capture *pc = counter_priv(counter);
 +
-+	guard(spinlock)(&pc->enable_lock);
-+
-+	if (!pc->is_enabled) {
-+		*value = 0;
-+		return 0;
-+	}
-+
 +	switch (count->id) {
 +	case COUNT_LPC:
-+		*value = mfpwm_reg_read(pc->pwmf->base, PWMV4_REG_LPC);
++		if (rkpwmc_acquire_if_enabled(pc)) {
++			*value = mfpwm_reg_read(pc->pwmf->base, PWMV4_REG_LPC);
++			mfpwm_release(pc->pwmf);
++		} else {
++			*value = 0;
++		}
 +		return 0;
 +	case COUNT_HPC:
-+		*value = mfpwm_reg_read(pc->pwmf->base, PWMV4_REG_HPC);
++		if (rkpwmc_acquire_if_enabled(pc)) {
++			*value = mfpwm_reg_read(pc->pwmf->base, PWMV4_REG_HPC);
++			mfpwm_release(pc->pwmf);
++		} else {
++			*value = 0;
++		}
 +		return 0;
 +	default:
 +		return -EINVAL;
@@ -317,14 +316,11 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +
 +	pc = counter_priv(counter);
 +	pc->pwmf = pwmf;
-+	spin_lock_init(&pc->enable_lock);
 +
 +	platform_set_drvdata(pdev, pc);
 +
-+	ret = devm_request_irq(&pdev->dev, pwmf->irq, rkpwmc_irq_handler,
-+			       IRQF_SHARED, pdev->name, pc);
-+	if (ret)
-+		return dev_err_probe(&pdev->dev, ret, "Failed requesting IRQ\n");
++	/* If the counter is on at module probe, acquire it */
++	rkpwmc_acquire_if_enabled(pc);
 +
 +	counter->name = pdev->name;
 +	counter->signals = rkpwmc_signals;
@@ -338,6 +334,11 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +	ret = devm_counter_add(&pdev->dev, counter);
 +	if (ret < 0)
 +		return dev_err_probe(&pdev->dev, ret, "Failed to add counter\n");
++
++	ret = devm_request_irq(&pdev->dev, pwmf->irq, rkpwmc_irq_handler,
++			       IRQF_SHARED, pdev->name, pc);
++	if (ret)
++		return dev_err_probe(&pdev->dev, ret, "Failed requesting IRQ\n");
 +
 +	return 0;
 +}

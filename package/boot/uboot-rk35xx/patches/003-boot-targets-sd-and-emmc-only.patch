@@ -1,0 +1,43 @@
+Boot from SD and eMMC only, do not probe USB or the network
+
+distro_bootcmd walks BOOT_TARGET_DEVICES in order and stops at the first target
+that boots. USB is listed first, so every boot runs "usb start" and a full bus
+scan before eMMC is even tried. Measured on a photonicat2 that is 1.53s of a
+2.84s U-Boot phase:
+
+    1.080  Hit key to stop autoboot('CTRL+C'):  0
+    1.080  starting USB...
+    1.485  Bus usb@23000000: Register 2000140 NbrPorts 2            (+0.404s)
+    2.606  scanning bus usb@23000000 for devices... 1 USB Device(s)  (+1.121s)
+           scanning usb for storage devices... 0 Storage Device(s) found
+    2.616  Scanning mmc 0:1...
+    2.618  Found U-Boot script /boot.scr
+
+It finds one device and zero storage devices, then boots from mmc anyway.
+
+This board boots from SD or eMMC only, so reduce the list to those two. That
+removes the USB scan, and with it the NVMe/SCSI/MTD/RKNAND probes and the PXE
+and DHCP network-boot attempts, none of which are used here.
+
+The BOOT_TARGET_* macros themselves are left defined; only the list they are
+assembled into changes, so putting a target back is a one-line edit.
+
+--- a/include/configs/rockchip-common.h
++++ b/include/configs/rockchip-common.h
+@@ -119,15 +119,8 @@
+ #endif
+ 
+ #define BOOT_TARGET_DEVICES(func) \
+-	BOOT_TARGET_USB(func) \
+ 	BOOT_TARGET_SD(func) \
+-	BOOT_TARGET_NVME(func) \
+-	BOOT_TARGET_SCSI(func) \
+-	BOOT_TARGET_EMMC(func) \
+-	BOOT_TARGET_MTD(func) \
+-	BOOT_TARGET_RKNAND(func) \
+-	BOOT_TARGET_PXE(func) \
+-	BOOT_TARGET_DHCP(func)
++	BOOT_TARGET_EMMC(func)
+ 
+ 
+ #ifdef CONFIG_ARM64

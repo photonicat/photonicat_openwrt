@@ -1,0 +1,77 @@
+{
+	"admin/services/photondns": {
+		"title": "photondns",
+		"order": 30,
+		"action": {
+			"type": "firstchild"
+		},
+		"depends": {
+			"acl": [ "luci-app-photondns" ],
+			"uci": { "photondns": true }
+		}
+	},
+	"admin/services/photondns/status": {
+		"title": "Status",
+		"order": 5,
+		"action": {
+			"type": "view",
+			"path": "photondns/status"
+		}
+	},
+	"admin/services/photondns/basic": {
+		"title": "Basic Settings",
+		"order": 6,
+		"action": {
+			"type": "view",
+			"path": "photondns/basic"
+		}
+	},
+	"admin/services/photondns/querylog": {
+		"title": "Query Log",
+		"order": 7,
+		"action": {
+			"type": "view",
+			"path": "photondns/querylog"
+		}
+	},
+	"admin/services/photondns/rules": {
+		"title": "Rules",
+		"order": 10,
+		"action": {
+			"type": "view",
+			"path": "photondns/rules"
+		}
+	},
+	"admin/services/photondns/chinalist": {
+		"title": "List Updates",
+		"order": 15,
+		"action": {
+			"type": "view",
+			"path": "photondns/chinalist"
+		}
+	},
+	"admin/services/photondns/checker": {
+		"title": "Cache Lookup",
+		"order": 17,
+		"action": {
+			"type": "view",
+			"path": "photondns/checker"
+		}
+	},
+	"admin/services/photondns/logs": {
+		"title": "Logs",
+		"order": 20,
+		"action": {
+			"type": "view",
+			"path": "photondns/logs"
+		}
+	},
+	"admin/services/photondns/help": {
+		"title": "Help",
+		"order": 25,
+		"action": {
+			"type": "view",
+			"path": "photondns/help"
+		}
+	}
+}

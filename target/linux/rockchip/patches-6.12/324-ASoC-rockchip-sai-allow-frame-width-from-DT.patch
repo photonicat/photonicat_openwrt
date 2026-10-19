@@ -1,0 +1,58 @@
+From: Yiling Cao <yiling.cao@gmail.com>
+Subject: [PATCH] ASoC: rockchip: sai: allow the frame width to be set from DT
+
+The SAI computes its frame width as fw_ratio * slot_width * ch_per_lane,
+and fw_ratio is hardcoded to 1. For a mono 16-bit stream that yields a
+16-bit frame, which is only correct when the frame really is one slot wide.
+
+On photonicat2 the SAI is a clock consumer for a Quectel RM500U's PCM voice
+link, and the module clocks it at 2.048MHz with a 16kHz frame sync -- 128
+bit-clocks per frame, i.e. 8 slots of 16 bits. Receive is unaffected because
+the SAI latches the first slot and that is where the module puts the audio
+(downlink is correct). Transmit is not: with the frame width programmed to
+16 the SAI keeps shifting for all 128 clocks and consumes 8 words per frame,
+draining playback 8x faster than the nominal rate. Measured on the board: 12s
+of audio swallowed in 1.24s, and the far end hears fast bursts of audio
+separated by underruns.
+
+Confirmed by feeding audio with every sample repeated 8x so each frame
+carries one real sample in slot 0 -- the far end then heard correct-speed
+audio (until wall-clock pacing drifted out of frame alignment, which is
+exactly what programming the real frame width avoids).
+
+set_tdm_slot() cannot express this: it only programs the slot bit width and
+ignores the slot count, so there is no existing way to say "the frame is
+wider than the data I am sending".
+
+Add an optional "rockchip,frame-width-ratio" property. Default stays 1, so
+every existing board is bit-for-bit unchanged.
+
+--- a/sound/soc/rockchip/rockchip_sai.c
++++ b/sound/soc/rockchip/rockchip_sai.c
+@@ -1531,6 +1531,7 @@ static int rockchip_sai_probe(struct platform_device *pdev)
+ {
+ 	struct rk_sai_dev *sai;
+ 	struct snd_soc_dai_driver *dai;
++	u32 fw_ratio;
+ 	struct resource *res;
+ 	void __iomem *regs;
+ 	int ret, irq;
+@@ -1541,6 +1542,18 @@ static int rockchip_sai_probe(struct platform_device *pdev)
+
+ 	sai->dev = &pdev->dev;
+ 	sai->fw_ratio = 1;
++	/*
++	 * Frame width = fw_ratio * slot_width * ch_per_lane. A codec-less PCM
++	 * link to a cellular module can use a frame far wider than the audio
++	 * it carries (e.g. 2.048MHz bit clock against a 16kHz frame = 128
++	 * bits, carrying one 16-bit sample in slot 0); as a clock consumer the
++	 * SAI must be told, or transmit keeps shifting for the whole frame and
++	 * drains the stream by exactly this ratio.
++	 */
++	if (!of_property_read_u32(pdev->dev.of_node,
++				  "rockchip,frame-width-ratio", &fw_ratio) &&
++	    fw_ratio >= 1 && fw_ratio <= 32)
++		sai->fw_ratio = fw_ratio;
+ 	/* match to register default */
+ 	sai->is_master_mode = true;
+ 	dev_set_drvdata(&pdev->dev, sai);

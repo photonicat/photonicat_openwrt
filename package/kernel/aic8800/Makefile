@@ -6,18 +6,30 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=aic8800
+# apk rejects '+' and a trailing hex hash in a version, so the package version
+# is the apk-safe form of the vendor drop's real version below.
+PKG_VERSION:=5.0_git20260509
+PKG_VERSION_REAL:=5.0+git20260509.2195ae36
 PKG_RELEASE:=2
 
-PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/radxa-pkg/aic8800.git
-PKG_SOURCE_DATE:=2026-03-30
-PKG_SOURCE_VERSION:=89f865b80f5f2ba6c0711c560e1d0191e87a1bf0
-PKG_MIRROR_HASH:=1cdebf3a7900b8919f77e92353ac029358c462f432f6883108220672633a6784
+# Aicsemi vendor drop aic8800d_linux_sdk_V5.0_2026_0509_2195ae36, repacked with
+# the SDK contents under src/ so it matches the layout radxa-pkg/aic8800 used
+# and the patches expect. radxa-pkg is still on the 2026-01-23 SDK, so we host
+# this one ourselves on the build host. NOTE: that URL is LAN-only -- building
+# off the 192.168.8.x network needs the tarball dropped into dl/ by hand.
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION_REAL).tar.xz
+PKG_SOURCE_URL:=http://192.168.8.28:81/archives
+PKG_HASH:=ae7fa4838a07429297d38d2bce4f99c860b39e235dfd28a2e187dddadd35a2aa
 
 PKG_FLAGS:=nonshared
 
 include $(INCLUDE_DIR)/kernel.mk
 include $(INCLUDE_DIR)/package.mk
+
+# The tarball's top-level directory carries the real version, which no longer
+# matches PKG_BUILD_DIR; strip it and unpack straight into the build dir.
+TAR_OPTIONS+=--strip-components 1
+TAR_CMD=$(HOST_TAR) -C $(1) $(TAR_OPTIONS)
 
 define Package/aic8800-firmware/Default
   SECTION:=firmware

@@ -1,0 +1,546 @@
+From: Kyosuke Nekoyashiki <yiling.cao@gmail.com>
+Date: Mon, 10 Aug 2026 21:16:20 +0900
+Subject: [PATCH] fix: report per station TX/RX statistics
+
+rwnx_fill_station_info() filled sinfo->{rx,tx}_bytes, sinfo->{rx,tx}_packets
+and sinfo->inactive_time from vif->net_stats and rwnx_hw->stats.last_tx.
+Both are per interface (resp. per device) counters, so in AP mode, where a
+single netdev carries the whole BSS, every associated client reported the
+same aggregate numbers in "iw dev wlanX station dump" and in the hostapd
+STA info.
+
+struct rwnx_sta_stats already declares rx_pkts/tx_pkts/rx_bytes/tx_bytes and
+last_act (PCIE even carries a disabled rwnx_tx_statistic() that maintained
+them), but nothing in the driver ever wrote to those fields, so they could
+not be used as is.
+
+Add rwnx_sta_stats_{tx,rx,reset}() helpers and account each frame to its
+peer next to the existing net_stats updates:
+
+  - TX: rwnx_tx_push() for the frames pushed without confirmation and
+    rwnx_txdatacfm() for the ones confirmed by the firmware, using
+    sw_txhdr->rwnx_sta. This mirrors the netdev counters exactly, so no
+    frame is counted twice and none is lost.
+  - RX: rwnx_rxdataind{,_aicwf}() where the peer is already resolved from
+    hw_rxhdr->flags_sta_idx, restricted to data frames.
+
+The counters are reset when a station entry is (re)activated, in
+rwnx_cfg80211_add_station() for AP mode and in rwnx_rx_sm_connect_ind() for
+STA mode, so that a reconnecting peer does not inherit the totals of its
+previous session. last_act now also gives a meaningful per station
+inactive_time instead of the device wide last TX timestamp.
+
+Applied to the USB, SDIO and PCIE driver trees. The SDIO copy of
+struct rwnx_sta_stats lacked the counter fields entirely, they are added
+there to match the other two.
+
+Signed-off-by: Kyosuke Nekoyashiki <yiling.cao@gmail.com>
+---
+ .../driver/aic8800/aic8800_fdrv/rwnx_defs.h        | 55 ++++++++++++++++++++
+ .../driver/aic8800/aic8800_fdrv/rwnx_main.c        | 11 ++--
+ .../driver/aic8800/aic8800_fdrv/rwnx_msg_rx.c      |  1 +
+ .../driver/aic8800/aic8800_fdrv/rwnx_rx.c          |  3 ++
+ .../driver/aic8800/aic8800_fdrv/rwnx_tx.c          |  4 ++
+ .../driver/aic8800/aic8800_fdrv/rwnx_defs.h        | 60 ++++++++++++++++++++++
+ .../driver/aic8800/aic8800_fdrv/rwnx_main.c        | 11 ++--
+ .../driver/aic8800/aic8800_fdrv/rwnx_msg_rx.c      |  1 +
+ .../driver/aic8800/aic8800_fdrv/rwnx_rx.c          |  1 +
+ .../driver/aic8800/aic8800_fdrv/rwnx_tx.c          |  3 ++
+ .../drivers/aic8800/aic8800_fdrv/rwnx_defs.h       | 55 ++++++++++++++++++++
+ .../drivers/aic8800/aic8800_fdrv/rwnx_main.c       | 11 ++--
+ .../drivers/aic8800/aic8800_fdrv/rwnx_msg_rx.c     |  1 +
+ .../drivers/aic8800/aic8800_fdrv/rwnx_rx.c         |  1 +
+ .../drivers/aic8800/aic8800_fdrv/rwnx_tx.c         |  3 ++
+ 15 files changed, 206 insertions(+), 15 deletions(-)
+
+diff --git a/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_defs.h b/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_defs.h
+index 8e2f638..037cdd7 100644
+--- a/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_defs.h
++++ b/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_defs.h
+@@ -16,6 +16,7 @@
+ #include <linux/interrupt.h>
+ #include <linux/device.h>
+ #include <linux/dmapool.h>
++#include <linux/jiffies.h>
+ #include <linux/skbuff.h>
+ #include <net/cfg80211.h>
+ #include <linux/slab.h>
+@@ -590,6 +591,60 @@ static inline const u8 *rwnx_sta_addr(struct rwnx_sta *rwnx_sta)
+ 	return rwnx_sta->mac_addr;
+ }
+ 
++/**
++ * rwnx_sta_stats_reset - Reset the per station traffic counters
++ *
++ * Called when a station entry is (re)activated, so that a peer which
++ * reconnects does not inherit the totals of its previous session.
++ */
++static inline void rwnx_sta_stats_reset(struct rwnx_sta *sta)
++{
++	if (!sta)
++		return;
++
++	sta->stats.rx_pkts  = 0;
++	sta->stats.tx_pkts  = 0;
++	sta->stats.rx_bytes = 0;
++	sta->stats.tx_bytes = 0;
++	sta->stats.last_act = jiffies;
++}
++
++/**
++ * rwnx_sta_stats_tx - Account one transmitted frame to its destination station
++ *
++ * @sta: destination station, may be NULL for frames not bound to a peer
++ * @len: length of the frame
++ *
++ * net_stats is per interface, so in AP mode it holds the traffic of the whole
++ * BSS. Keep a per station copy so that get_station()/dump_station() can report
++ * what each client actually sent and received.
++ */
++static inline void rwnx_sta_stats_tx(struct rwnx_sta *sta, unsigned int len)
++{
++	if (!sta || !sta->valid)
++		return;
++
++	sta->stats.tx_pkts++;
++	sta->stats.tx_bytes += len;
++	sta->stats.last_act = jiffies;
++}
++
++/**
++ * rwnx_sta_stats_rx - Account one received frame to its source station
++ *
++ * @sta: source station, may be NULL for frames not bound to a peer
++ * @len: length of the frame
++ */
++static inline void rwnx_sta_stats_rx(struct rwnx_sta *sta, unsigned int len)
++{
++	if (!sta || !sta->valid)
++		return;
++
++	sta->stats.rx_pkts++;
++	sta->stats.rx_bytes += len;
++	sta->stats.last_act = jiffies;
++}
++
+ #ifdef CONFIG_RWNX_SPLIT_TX_BUF
+ /**
+  * struct rwnx_amsdu_stats - A-MSDU statistics
+diff --git a/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_main.c b/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_main.c
+index 410b76c..f7e2d6d 100644
+--- a/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_main.c
++++ b/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_main.c
+@@ -2882,6 +2882,7 @@ static int rwnx_cfg80211_add_station(struct wiphy *wiphy,
+ #endif
+ 		sta->acm = 0;
+ 		sta->key.hw_idx = 0;
++		rwnx_sta_stats_reset(sta);
+ #ifdef CONFIG_DYNAMIC_PERPWR
+ 		sta->rssi_save = 0;
+ 		sta->per_pwrloss = 0;
+@@ -4782,11 +4783,11 @@ static int rwnx_fill_station_info(struct rwnx_sta *sta, struct rwnx_vif *vif,
+ 	sinfo->txrate.nss = 1;
+ 	sinfo->filled |= (BIT(NL80211_STA_INFO_TX_BITRATE) | BIT(NL80211_STA_INFO_TX_FAILED));
+ 
+-	sinfo->inactive_time = jiffies_to_msecs(jiffies - vif->rwnx_hw->stats.last_tx);
+-	sinfo->rx_bytes = vif->net_stats.rx_bytes;
+-	sinfo->tx_bytes = vif->net_stats.tx_bytes;
+-	sinfo->tx_packets = vif->net_stats.tx_packets;
+-	sinfo->rx_packets = vif->net_stats.rx_packets;
++	sinfo->inactive_time = jiffies_to_msecs(jiffies - stats->last_act);
++	sinfo->rx_bytes = stats->rx_bytes;
++	sinfo->tx_bytes = stats->tx_bytes;
++	sinfo->tx_packets = stats->tx_pkts;
++	sinfo->rx_packets = stats->rx_pkts;
+ 	sinfo->signal = (s8)cfm.rssi;
+ 	sinfo->rxrate.nss = 1;
+ 
+diff --git a/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_msg_rx.c b/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_msg_rx.c
+index f758065..e87d1ae 100644
+--- a/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_msg_rx.c
++++ b/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_msg_rx.c
+@@ -762,6 +762,7 @@ static inline int rwnx_rx_sm_connect_ind(struct rwnx_hw *rwnx_hw,
+ 		sta->center_freq = ind->center_freq;//ind->chan.prim20_freq;
+ 		sta->center_freq1 = ind->center_freq1;//ind->chan.center1_freq;
+ 		sta->center_freq2 = ind->center_freq2;//ind->chan.center2_freq;
++		rwnx_sta_stats_reset(sta);
+ 		rwnx_vif->sta.ap = sta;
+ 		chan = ieee80211_get_channel(rwnx_hw->wiphy, ind->center_freq);//ind->chan.prim20_freq);
+ 		cfg80211_chandef_create(&chandef, chan, NL80211_CHAN_NO_HT);
+diff --git a/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_rx.c b/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_rx.c
+index eef3501..d91df7b 100644
+--- a/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_rx.c
++++ b/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_rx.c
+@@ -1719,6 +1719,8 @@ check_len_update:
+                 }
+             }
+ 
++            rwnx_sta_stats_rx(sta, skb->len);
++
+             skb->priority = 256 + hw_rxhdr->flags_user_prio;
+             if (!rwnx_rx_data_skb(rwnx_hw, rwnx_vif, skb, hw_rxhdr))
+                 dev_kfree_skb(skb);
+@@ -2889,6 +2891,7 @@ check_len_update:
+ 
+ 				sta = &rwnx_hw->sta_table[hw_rxhdr->flags_sta_idx];
+ 				rwnx_rx_statistic(rwnx_hw, hw_rxhdr, sta);
++				rwnx_sta_stats_rx(sta, skb->len);
+ 
+ 				if (sta->vlan_idx != rwnx_vif->vif_index) {
+ 					rwnx_vif = rwnx_hw->vif_table[sta->vlan_idx];
+diff --git a/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_tx.c b/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_tx.c
+index 1747e0a..b3c885f 100644
+--- a/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_tx.c
++++ b/src/PCIE/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_tx.c
+@@ -707,6 +707,7 @@ void rwnx_tx_push(struct rwnx_hw *rwnx_hw, struct rwnx_txhdr *txhdr, int flags)
+ 
+ 		sw_txhdr->rwnx_vif->net_stats.tx_packets++;
+ 		sw_txhdr->rwnx_vif->net_stats.tx_bytes += sw_txhdr->frame_len;
++		rwnx_sta_stats_tx(sw_txhdr->rwnx_sta, sw_txhdr->frame_len);
+ 		rwnx_hw->stats.last_tx = jiffies;
+ 	}
+ 
+@@ -727,6 +728,7 @@ void rwnx_tx_push(struct rwnx_hw *rwnx_hw, struct rwnx_txhdr *txhdr, int flags)
+ 
+ 		sw_txhdr->rwnx_vif->net_stats.tx_packets++;
+ 		sw_txhdr->rwnx_vif->net_stats.tx_bytes += sw_txhdr->frame_len;
++		rwnx_sta_stats_tx(sw_txhdr->rwnx_sta, sw_txhdr->frame_len);
+ 		rwnx_hw->stats.last_tx = jiffies;
+ 	}
+ 	aicwf_frame_tx((void *)(rwnx_hw->sdiodev), skb);
+@@ -745,6 +747,7 @@ void rwnx_tx_push(struct rwnx_hw *rwnx_hw, struct rwnx_txhdr *txhdr, int flags)
+ 
+ 		sw_txhdr->rwnx_vif->net_stats.tx_packets++;
+ 		sw_txhdr->rwnx_vif->net_stats.tx_bytes += sw_txhdr->frame_len;
++		rwnx_sta_stats_tx(sw_txhdr->rwnx_sta, sw_txhdr->frame_len);
+ 		rwnx_hw->stats.last_tx = jiffies;
+ 	}
+ 	aicwf_frame_tx((void *)(rwnx_hw->usbdev), skb);
+@@ -2214,6 +2217,7 @@ int rwnx_txdatacfm(void *pthis, void *host_id, u8 free)
+ 	/* Update statistics */
+ 	sw_txhdr->rwnx_vif->net_stats.tx_packets++;
+ 	sw_txhdr->rwnx_vif->net_stats.tx_bytes += sw_txhdr->frame_len;
++	rwnx_sta_stats_tx(sw_txhdr->rwnx_sta, sw_txhdr->frame_len);
+ 
+ 	/* Release SKBs */
+ #ifdef CONFIG_RWNX_AMSDUS_TX
+diff --git a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_defs.h b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_defs.h
+index 7a5ca12..f93bec7 100644
+--- a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_defs.h
++++ b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_defs.h
+@@ -16,6 +16,7 @@
+ #include <linux/interrupt.h>
+ #include <linux/device.h>
+ #include <linux/dmapool.h>
++#include <linux/jiffies.h>
+ #include <linux/skbuff.h>
+ #include <net/cfg80211.h>
+ #include <linux/slab.h>
+@@ -471,6 +472,11 @@ struct rwnx_rx_rate_stats {
+  * @rx_rate: Statistics of the received rates
+  */
+ struct rwnx_sta_stats {
++	u32 rx_pkts;
++	u32 tx_pkts;
++	u64 rx_bytes;
++	u64 tx_bytes;
++	unsigned long last_act;
+ 	struct hw_vect last_rx;
+ 	struct rwnx_rx_rate_stats rx_rate;
+ 	u32 last_chan_time;
+@@ -551,6 +557,60 @@ static inline const u8 *rwnx_sta_addr(struct rwnx_sta *rwnx_sta)
+ 	return rwnx_sta->mac_addr;
+ }
+ 
++/**
++ * rwnx_sta_stats_reset - Reset the per station traffic counters
++ *
++ * Called when a station entry is (re)activated, so that a peer which
++ * reconnects does not inherit the totals of its previous session.
++ */
++static inline void rwnx_sta_stats_reset(struct rwnx_sta *sta)
++{
++	if (!sta)
++		return;
++
++	sta->stats.rx_pkts  = 0;
++	sta->stats.tx_pkts  = 0;
++	sta->stats.rx_bytes = 0;
++	sta->stats.tx_bytes = 0;
++	sta->stats.last_act = jiffies;
++}
++
++/**
++ * rwnx_sta_stats_tx - Account one transmitted frame to its destination station
++ *
++ * @sta: destination station, may be NULL for frames not bound to a peer
++ * @len: length of the frame
++ *
++ * net_stats is per interface, so in AP mode it holds the traffic of the whole
++ * BSS. Keep a per station copy so that get_station()/dump_station() can report
++ * what each client actually sent and received.
++ */
++static inline void rwnx_sta_stats_tx(struct rwnx_sta *sta, unsigned int len)
++{
++	if (!sta || !sta->valid)
++		return;
++
++	sta->stats.tx_pkts++;
++	sta->stats.tx_bytes += len;
++	sta->stats.last_act = jiffies;
++}
++
++/**
++ * rwnx_sta_stats_rx - Account one received frame to its source station
++ *
++ * @sta: source station, may be NULL for frames not bound to a peer
++ * @len: length of the frame
++ */
++static inline void rwnx_sta_stats_rx(struct rwnx_sta *sta, unsigned int len)
++{
++	if (!sta || !sta->valid)
++		return;
++
++	sta->stats.rx_pkts++;
++	sta->stats.rx_bytes += len;
++	sta->stats.last_act = jiffies;
++}
++
+ #ifdef CONFIG_RWNX_SPLIT_TX_BUF
+ struct rwnx_amsdu_stats {
+ 	int done;
+diff --git a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_main.c b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_main.c
+index 1e2e73d..b7c05ea 100644
+--- a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_main.c
++++ b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_main.c
+@@ -2836,6 +2836,7 @@ static int rwnx_cfg80211_add_station(struct wiphy *wiphy,
+ #endif
+ 		sta->acm = 0;
+ 		sta->key.hw_idx = 0;
++		rwnx_sta_stats_reset(sta);
+ 
+ 		if (params->local_pm != NL80211_MESH_POWER_UNKNOWN)
+ 			sta->mesh_pm = params->local_pm;
+@@ -4729,11 +4730,11 @@ static int rwnx_fill_station_info(struct rwnx_sta *sta, struct rwnx_vif *vif,
+ 
+ 	sinfo->filled |= (BIT(NL80211_STA_INFO_TX_BITRATE) | BIT(NL80211_STA_INFO_TX_FAILED));
+ 
+-	sinfo->inactive_time = jiffies_to_msecs(jiffies - vif->rwnx_hw->stats.last_tx);
+-	sinfo->rx_bytes = vif->net_stats.rx_bytes;
+-	sinfo->tx_bytes = vif->net_stats.tx_bytes;
+-	sinfo->tx_packets = vif->net_stats.tx_packets;
+-	sinfo->rx_packets = vif->net_stats.rx_packets;
++	sinfo->inactive_time = jiffies_to_msecs(jiffies - stats->last_act);
++	sinfo->rx_bytes = stats->rx_bytes;
++	sinfo->tx_bytes = stats->tx_bytes;
++	sinfo->tx_packets = stats->tx_pkts;
++	sinfo->rx_packets = stats->rx_pkts;
+ 	sinfo->signal = (s8)cfm.rssi;
+ 
+ 	#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 0, 0)
+diff --git a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_msg_rx.c b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_msg_rx.c
+index a9ba841..d4430df 100644
+--- a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_msg_rx.c
++++ b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_msg_rx.c
+@@ -844,6 +844,7 @@ static inline int rwnx_rx_sm_connect_ind(struct rwnx_hw *rwnx_hw,
+ 		sta->center_freq = ind->center_freq;//ind->chan.prim20_freq;
+ 		sta->center_freq1 = ind->center_freq1;//ind->chan.center1_freq;
+ 		sta->center_freq2 = ind->center_freq2;//ind->chan.center2_freq;
++		rwnx_sta_stats_reset(sta);
+ 		rwnx_vif->sta.ap = sta;
+ 		chan = ieee80211_get_channel(rwnx_hw->wiphy, ind->center_freq);//ind->chan.prim20_freq);
+ 		cfg80211_chandef_create(&chandef, chan, NL80211_CHAN_NO_HT);
+diff --git a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_rx.c b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_rx.c
+index 2348323..776dd99 100644
+--- a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_rx.c
++++ b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_rx.c
+@@ -2736,6 +2736,7 @@ check_len_update:
+ 
+ 				sta = &rwnx_hw->sta_table[hw_rxhdr->flags_sta_idx];
+ 				rwnx_rx_statistic(rwnx_hw, hw_rxhdr, sta);
++				rwnx_sta_stats_rx(sta, skb->len);
+ 
+ 				if (sta->vlan_idx != rwnx_vif->vif_index) {
+ 					rwnx_vif = rwnx_hw->vif_table[sta->vlan_idx];
+diff --git a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_tx.c b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_tx.c
+index 89bbd3f..75b6a67 100644
+--- a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_tx.c
++++ b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_tx.c
+@@ -672,6 +672,7 @@ void rwnx_tx_push(struct rwnx_hw *rwnx_hw, struct rwnx_txhdr *txhdr, int flags)
+ 
+ 		sw_txhdr->rwnx_vif->net_stats.tx_packets++;
+ 		sw_txhdr->rwnx_vif->net_stats.tx_bytes += sw_txhdr->frame_len;
++		rwnx_sta_stats_tx(sw_txhdr->rwnx_sta, sw_txhdr->frame_len);
+ 		rwnx_hw->stats.last_tx = jiffies;
+ 	}
+ 	aicwf_frame_tx((void *)(rwnx_hw->sdiodev), skb);
+@@ -690,6 +691,7 @@ void rwnx_tx_push(struct rwnx_hw *rwnx_hw, struct rwnx_txhdr *txhdr, int flags)
+ 
+ 		sw_txhdr->rwnx_vif->net_stats.tx_packets++;
+ 		sw_txhdr->rwnx_vif->net_stats.tx_bytes += sw_txhdr->frame_len;
++		rwnx_sta_stats_tx(sw_txhdr->rwnx_sta, sw_txhdr->frame_len);
+ 		rwnx_hw->stats.last_tx = jiffies;
+ 	}
+ 	aicwf_frame_tx((void *)(rwnx_hw->usbdev), skb);
+@@ -2431,6 +2433,7 @@ int rwnx_txdatacfm(void *pthis, void *host_id)
+ 	/* Update statistics */
+ 	sw_txhdr->rwnx_vif->net_stats.tx_packets++;
+ 	sw_txhdr->rwnx_vif->net_stats.tx_bytes += sw_txhdr->frame_len;
++	rwnx_sta_stats_tx(sw_txhdr->rwnx_sta, sw_txhdr->frame_len);
+ 
+ 	/* Release SKBs */
+ #ifdef CONFIG_RWNX_AMSDUS_TX
+diff --git a/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_defs.h b/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_defs.h
+index bd811e2..8068110 100644
+--- a/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_defs.h
++++ b/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_defs.h
+@@ -16,6 +16,7 @@
+ #include <linux/interrupt.h>
+ #include <linux/device.h>
+ #include <linux/dmapool.h>
++#include <linux/jiffies.h>
+ #include <linux/skbuff.h>
+ #include <net/cfg80211.h>
+ #include <linux/slab.h>
+@@ -638,6 +639,60 @@ static inline const u8 *rwnx_sta_addr(struct rwnx_sta *rwnx_sta) {
+     return rwnx_sta->mac_addr;
+ }
+ 
++/**
++ * rwnx_sta_stats_reset - Reset the per station traffic counters
++ *
++ * Called when a station entry is (re)activated, so that a peer which
++ * reconnects does not inherit the totals of its previous session.
++ */
++static inline void rwnx_sta_stats_reset(struct rwnx_sta *sta)
++{
++    if (!sta)
++        return;
++
++    sta->stats.rx_pkts  = 0;
++    sta->stats.tx_pkts  = 0;
++    sta->stats.rx_bytes = 0;
++    sta->stats.tx_bytes = 0;
++    sta->stats.last_act = jiffies;
++}
++
++/**
++ * rwnx_sta_stats_tx - Account one transmitted frame to its destination station
++ *
++ * @sta: destination station, may be NULL for frames not bound to a peer
++ * @len: length of the frame
++ *
++ * net_stats is per interface, so in AP mode it holds the traffic of the whole
++ * BSS. Keep a per station copy so that get_station()/dump_station() can report
++ * what each client actually sent and received.
++ */
++static inline void rwnx_sta_stats_tx(struct rwnx_sta *sta, unsigned int len)
++{
++    if (!sta || !sta->valid)
++        return;
++
++    sta->stats.tx_pkts++;
++    sta->stats.tx_bytes += len;
++    sta->stats.last_act = jiffies;
++}
++
++/**
++ * rwnx_sta_stats_rx - Account one received frame to its source station
++ *
++ * @sta: source station, may be NULL for frames not bound to a peer
++ * @len: length of the frame
++ */
++static inline void rwnx_sta_stats_rx(struct rwnx_sta *sta, unsigned int len)
++{
++    if (!sta || !sta->valid)
++        return;
++
++    sta->stats.rx_pkts++;
++    sta->stats.rx_bytes += len;
++    sta->stats.last_act = jiffies;
++}
++
+ #ifdef CONFIG_RWNX_SPLIT_TX_BUF
+ struct rwnx_amsdu_stats {
+     int done;
+diff --git a/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_main.c b/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_main.c
+index 3245ecf..756d1e4 100644
+--- a/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_main.c
++++ b/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_main.c
+@@ -3503,6 +3503,7 @@ static int rwnx_cfg80211_add_station(struct wiphy *wiphy,
+ 
+             sta->acm = 0;
+             sta->key.hw_idx = 0;
++            rwnx_sta_stats_reset(sta);
+ 
+ #ifdef CONFIG_DYNAMIC_PERPWR
+ 			sta->rssi_save = 0;
+@@ -5749,11 +5750,11 @@ int rwnx_fill_station_info(struct rwnx_sta *sta, struct rwnx_vif *vif,
+ 
+ 	//sinfo->txrate.nss = 1;
+ 	sinfo->filled |= (BIT(NL80211_STA_INFO_TX_BITRATE) | BIT(NL80211_STA_INFO_TX_FAILED));
+-	sinfo->inactive_time = jiffies_to_msecs(jiffies - vif->rwnx_hw->stats.last_tx);
+-	sinfo->rx_bytes = vif->net_stats.rx_bytes;
+-	sinfo->tx_bytes = vif->net_stats.tx_bytes;
+-	sinfo->tx_packets = vif->net_stats.tx_packets;
+-	sinfo->rx_packets = vif->net_stats.rx_packets;
++	sinfo->inactive_time = jiffies_to_msecs(jiffies - stats->last_act);
++	sinfo->rx_bytes = stats->rx_bytes;
++	sinfo->tx_bytes = stats->tx_bytes;
++	sinfo->tx_packets = stats->tx_pkts;
++	sinfo->rx_packets = stats->rx_pkts;
+ 	sinfo->signal = (s8)cfm.rssi;
+ 
+ 	#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 0, 0)
+diff --git a/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_msg_rx.c b/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_msg_rx.c
+index b02a116..47a21c8 100644
+--- a/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_msg_rx.c
++++ b/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_msg_rx.c
+@@ -964,6 +964,7 @@ static inline int rwnx_rx_sm_connect_ind(struct rwnx_hw *rwnx_hw,
+         sta->center_freq = ind->center_freq;
+         sta->center_freq1 = ind->center_freq1;
+         sta->center_freq2 = ind->center_freq2;
++        rwnx_sta_stats_reset(sta);
+         rwnx_vif->sta.ap = sta;
+ 
+         chan = ieee80211_get_channel(rwnx_hw->wiphy, ind->center_freq);
+diff --git a/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_rx.c b/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_rx.c
+index 5ed6811..3164797 100644
+--- a/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_rx.c
++++ b/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_rx.c
+@@ -2716,6 +2716,7 @@ check_len_update:
+ 
+                 sta = &rwnx_hw->sta_table[hw_rxhdr->flags_sta_idx];
+                 rwnx_rx_statistic(rwnx_hw, hw_rxhdr, sta);
++                rwnx_sta_stats_rx(sta, skb->len);
+ 
+                 if (sta->vlan_idx != rwnx_vif->vif_index) {
+                     rwnx_vif = rwnx_hw->vif_table[sta->vlan_idx];
+diff --git a/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_tx.c b/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_tx.c
+index 8d2ab4a..f828b34 100644
+--- a/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_tx.c
++++ b/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_tx.c
+@@ -666,6 +666,7 @@ void rwnx_tx_push(struct rwnx_hw *rwnx_hw, struct rwnx_txhdr *txhdr, int flags)
+ 
+         sw_txhdr->rwnx_vif->net_stats.tx_packets++;
+         sw_txhdr->rwnx_vif->net_stats.tx_bytes += sw_txhdr->frame_len;
++        rwnx_sta_stats_tx(sw_txhdr->rwnx_sta, sw_txhdr->frame_len);
+         rwnx_hw->stats.last_tx = jiffies;
+     }
+     aicwf_frame_tx((void *)(rwnx_hw->sdiodev), skb);
+@@ -703,6 +704,7 @@ void rwnx_tx_push(struct rwnx_hw *rwnx_hw, struct rwnx_txhdr *txhdr, int flags)
+ 
+         sw_txhdr->rwnx_vif->net_stats.tx_packets++;
+         sw_txhdr->rwnx_vif->net_stats.tx_bytes += sw_txhdr->frame_len;
++        rwnx_sta_stats_tx(sw_txhdr->rwnx_sta, sw_txhdr->frame_len);
+         rwnx_hw->stats.last_tx = jiffies;
+     }
+     aicwf_frame_tx((void *)(rwnx_hw->usbdev), skb);
+@@ -2436,6 +2438,7 @@ int rwnx_txdatacfm(void *pthis, void *host_id)
+     /* Update statistics */
+     sw_txhdr->rwnx_vif->net_stats.tx_packets++;
+     sw_txhdr->rwnx_vif->net_stats.tx_bytes += sw_txhdr->frame_len;
++    rwnx_sta_stats_tx(sw_txhdr->rwnx_sta, sw_txhdr->frame_len);
+ 
+     /* Release SKBs */
+ #ifdef CONFIG_RWNX_AMSDUS_TX

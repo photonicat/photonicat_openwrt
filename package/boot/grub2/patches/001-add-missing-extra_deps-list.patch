@@ -25,12 +25,7 @@ Upstream: Fixed by: https://git.savannah.gnu.org/gitweb/?p=grub.git;a=commit;h=b
  1 file changed, 1 insertion(+)
  create mode 100644 grub-core/extra_deps.lst
 
-diff --git a/grub-core/extra_deps.lst b/grub-core/extra_deps.lst
-new file mode 100644
-index 0000000..f44ad6a
 --- /dev/null
 +++ b/grub-core/extra_deps.lst
 @@ -0,0 +1 @@
 +depends bli part_gpt
--- 
-2.43.0

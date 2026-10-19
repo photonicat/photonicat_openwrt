@@ -3,7 +3,7 @@
 [ "$ACTION" = add ] || exit
 
 case "$(board_name)" in
-ariaboard,rk3568-photonicat)
+ariaboard,photonicat)
     WAN_IFACE="$(basename /sys/devices/platform/fe010000.ethernet/net/eth*)"
     LAN_IFACE="$(basename /sys/devices/platform/fe2a0000.ethernet/net/eth*)"
 

@@ -179,7 +179,7 @@ define U-Boot/sv901-eaio-rk3399
   BUILD_DEVICES:= \
     scensmart_sv901-eaio
   DEPENDS:=+PACKAGE_u-boot-$(1):rkbin-rk3399
-  ATF:=rk3399_bl31_v1.36.elf
+  ATF:=rk3399_bl31_v1.46.elf
   USE_RKBIN:=1
 endef
 
@@ -188,8 +188,8 @@ endef
 define U-Boot/rk3566/Default
   BUILD_SUBTARGET:=armv8
   DEPENDS:=+PACKAGE_u-boot-$(1):rkbin-rk3566
-  ATF:=rk3568_bl31_v1.44.elf
-  TPL:=rk3566_ddr_1056MHz_v1.23.bin
+  ATF:=rk3568_bl31_v1.46.elf
+  TPL:=rk3566_ddr_1056MHz_v1.26.bin
 endef
 
 define U-Boot/nanopi-r3s-rk3566
@@ -218,8 +218,8 @@ endef
 define U-Boot/rk3568/Default
   BUILD_SUBTARGET:=armv8
   DEPENDS:=+PACKAGE_u-boot-$(1):rkbin-rk3568
-  ATF:=rk3568_bl31_v1.44.elf
-  TPL:=rk3568_ddr_1560MHz_v1.23.bin
+  ATF:=rk3568_bl31_v1.46.elf
+  TPL:=rk3568_ddr_1560MHz_v1.26.bin
 endef
 
 define U-Boot/bpi-r2-pro-rk3568
@@ -285,7 +285,7 @@ define U-Boot/photonicat-rk3568
   BUILD_DEVICES:= \
     ariaboard_photonicat
   DEPENDS:=+PACKAGE_u-boot-photonicat-rk3568:rkbin-rk3568
-  TPL:=rk3568_ddr_1332MHz_v1.23.bin
+  TPL:=rk3568_ddr_1332MHz_v1.26.bin
 endef
 
 define U-Boot/radxa-e25-rk3568
@@ -322,7 +322,7 @@ define U-Boot/rk3588/Default
   BUILD_SUBTARGET:=armv8
   DEPENDS:=+PACKAGE_u-boot-$(1):trusted-firmware-a-rk3588
   ATF:=rk3588_bl31.elf
-  TPL:=rk3588_ddr_lp4_2112MHz_lp5_2400MHz_v1.18.bin
+  TPL:=rk3588_ddr_lp4_2112MHz_lp5_2400MHz_v1.24.bin
 endef
 
 define U-Boot/generic-rk3588
@@ -436,12 +436,12 @@ UBOOT_MAKE_FLAGS += \
   PATH=$(STAGING_DIR_HOST)/bin:$(PATH) \
   $(if $(TPL),ROCKCHIP_TPL=$(STAGING_DIR_IMAGE)/$(TPL))
 
-RKBIN_URL:=https://raw.githubusercontent.com/rockchip-linux/rkbin/385bf9f1700cc4b7ab8af1ec96da02f4837c525a
+RKBIN_URL:=https://raw.githubusercontent.com/rockchip-linux/rkbin/3e288fe814e059dd06833495f845cab04ac20a5c
 
 define Download/rk3588-ddr
-  FILE:=rk3588_ddr_lp4_2112MHz_lp5_2400MHz_v1.18.bin
+  FILE:=rk3588_ddr_lp4_2112MHz_lp5_2400MHz_v1.24.bin
   URL:=$(RKBIN_URL)/bin/rk35/
-  HASH:=d89d40a8183b099589bfcffc5cc2ce9d874eb5b1d19b78bdad2cfcf45b9cb68f
+  HASH:=2853a0da7ab895af43d50615af73eccf0694115dd0202483ee1c93c9071a42c3
 endef
 $(eval $(call Download,rk3588-ddr))
 

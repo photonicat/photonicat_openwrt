@@ -1,17 +1,34 @@
 #!/bin/sh
+#
+# hotplug raises a net "add" for lo, every eth*, br-lan, wlan*, wwan* and tun*,
+# and for all of them again on a network restart; hotplug-call drains that queue
+# one script at a time. Walking the board table on each event, waiting for an
+# IRQ that is not registered until the interface is opened, held the queue for
+# up to 24s a time. So: latch the run to once per boot, and wait detached.
+#
+# Photonicat boards ship without irqbalance so cores can stay in CPU idle longer
+# and no daemon rebalances every 10s. Their eth IRQs are pinned to separate
+# little cores here instead: fixed, cheap, and enough for dual-GMAC.
+# Masks are hex CPU bitmasks (2=CPU1, 4=CPU2, 8=CPU3).
 
 [ "$ACTION" = add ] || exit
+
+# mkdir is atomic and /var/lock is tmpfs, so the first event through wins and
+# every later one costs a single failed syscall.
+mkdir /var/lock/net-smp-affinity 2>/dev/null || exit
 
 get_device_irq() {
 	local device="$1"
 	local line
 	local seconds="0"
 
-	# wait up to 10 seconds for the irq/device to appear
-	while [ "${seconds}" -le 10 ]; do
+	# the IRQ is only requested when the interface is brought up, well after
+	# its netdev appears. Nothing is queued behind us now, so poll in small
+	# steps over a window wide enough to cover ifup.
+	while [ "${seconds}" -le 30 ]; do
 		line=$(grep -E -m 1 "${device}\$" /proc/interrupts) && break
-		seconds="$(( seconds + 2 ))"
-		sleep 2
+		seconds="$(( seconds + 1 ))"
+		sleep 1
 	done
 	echo ${line} | sed 's/:.*//'
 }
@@ -24,11 +41,24 @@ set_interface_core() {
 	[ -z "${device}" ] && device="$interface"
 
 	local irq=$(get_device_irq "$device")
+	[ -n "$irq" ] || return 0
+	[ -w "/proc/irq/${irq}/smp_affinity" ] || return 0
 
 	echo "${core_mask}" > /proc/irq/${irq}/smp_affinity
 }
 
-case "$(board_name)" in
+set_board_affinity() {
+	case "$(board_name)" in
+# Photonicat2 (RK3576): eth0=WAN, eth1=LAN on little cores; leave big cores free.
+ariaboard,photonicat2)
+	set_interface_core 2 "eth0"
+	set_interface_core 4 "eth1"
+	;;
+# Photonicat v1 (RK3568): same dual-GMAC layout.
+ariaboard,photonicat)
+	set_interface_core 2 "eth0"
+	set_interface_core 4 "eth1"
+	;;
 armsom,sige1|\
 armsom,sige3|\
 armsom,sige5|\
@@ -77,5 +107,8 @@ widora,mangopi-m28c)
 	set_interface_core 4 "eth0"
 	set_interface_core 8 "xhci-hcd:usb1"
 	;;
-esac
+	esac
+}
 
+# detached: hotplug-call must not wait out the polling above
+set_board_affinity >/dev/null 2>&1 &

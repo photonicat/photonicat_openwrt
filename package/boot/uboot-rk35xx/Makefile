@@ -15,7 +15,7 @@ PKG_SOURCE_URL:=https://github.com/radxa/u-boot
 
 PKG_SOURCE_DATE:=2025-05-06
 PKG_SOURCE_VERSION:=575d1a114c66ad09e0d9d9f478c993fc243f5aec
-PKG_MIRROR_HASH:=29b3949e855aa700e8c70191f363a20e16154bc2c2b1fd736a2ab6ef780f4b96
+PKG_MIRROR_HASH:=e84d2673fa3444ecca57beaff661a1efff745d7d6d066177845405357ba88e85
 
 include $(INCLUDE_DIR)/u-boot.mk
 include $(INCLUDE_DIR)/package.mk
@@ -38,8 +38,8 @@ define U-Boot/evb-rk3528
     widora_mangopi-m28k \
     widora_mangopi-m28k-pro
   DEPENDS:=+PACKAGE_u-boot-evb-rk3528:rkbin-rk3528
-  ATF:=rk3528_bl31_v1.17.elf
-  DDR:=rk3528_ddr_1056MHz_v1.10.bin
+  ATF:=rk3528_bl31_v1.21.elf
+  DDR:=rk3528_ddr_1056MHz_v1.14.bin
   UBOOT_CONFIG:=rk3528
   SOC:=rk3528
 endef
@@ -50,8 +50,8 @@ define U-Boot/evb-rk3576
   BUILD_DEVICES:= \
     armsom_sige5
   DEPENDS:=+PACKAGE_u-boot-evb-rk3576:rkbin-rk3576
-  ATF:=rk3576_bl31_v1.12.elf
-  DDR:=rk3576_ddr_lp4_2112MHz_lp5_2736MHz_v1.08.bin
+  ATF:=rk3576_bl31_v1.25.elf
+  DDR:=rk3576_ddr_lp4_2112MHz_lp5_2736MHz_v1.13.bin
   UBOOT_CONFIG:=rk3576
   SOC:=rk3576
 endef
@@ -62,8 +62,8 @@ define U-Boot/photonicat2-rk3576
   BUILD_DEVICES:= \
     ariaboard_photonicat2
   DEPENDS:=+PACKAGE_u-boot-photonicat2-rk3576:rkbin-rk3576
-  ATF:=rk3576_bl31_v1.12.elf
-  DDR:=rk3576_ddr_lp4_2112MHz_lp5_2736MHz_v1.08.bin
+  ATF:=rk3576_bl31_v1.25.elf
+  DDR:=rk3576_ddr_lp4_2112MHz_lp5_2736MHz_v1.13.bin
   UBOOT_CONFIG:=photonicat2-rk3576
   SOC:=rk3576
 endef

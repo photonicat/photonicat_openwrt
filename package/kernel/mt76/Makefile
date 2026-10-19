@@ -518,13 +518,19 @@ ifdef CONFIG_PACKAGE_kmod-mt7925e
   PKG_MAKE_FLAGS += CONFIG_MT7925E=m
 endif
 
+# mt76 has ~217 objects to build. Under the shared jobserver it ends up with
+# roughly one token while the rest of the -j24 pool is spread across smaller
+# packages, so it compiled fully serially (116s at 1.0x cores). Ask for an
+# explicit job count instead; MT76_JOBS is overridable.
+MT76_JOBS ?= -j$(shell nproc 2>/dev/null || echo 4)
+
 define Build/Compile
-	+$(KERNEL_MAKE) $(PKG_JOBS) \
+	+$(KERNEL_MAKE) $(MT76_JOBS) \
 		$(PKG_MAKE_FLAGS) \
 		M="$(PKG_BUILD_DIR)" \
 		NOSTDINC_FLAGS="$(NOSTDINC_FLAGS)" \
 		modules
-	$(MAKE) -C $(PKG_BUILD_DIR)/tools
+	+$(MAKE) $(MT76_JOBS) -C $(PKG_BUILD_DIR)/tools
 endef
 
 define Build/Install

@@ -1,0 +1,24 @@
+#!/bin/sh
+#
+# /etc/config/ethpower is a conffile, so a unit upgrading from a build that
+# shipped "policy auto" keeps it and would never see this change. Migrate the
+# global policy once.
+#
+# "auto" predates ALDPS. Now that the PHY power-saves on its own it buys about
+# 33 mW/port, and pays for it with up to max_backoff seconds during which the
+# port is admin-down: LED dark, cable insertion invisible. That is the customer
+# complaint this migration exists to clear.
+#
+# Only the global option is touched. The web UI writes per-port overrides
+# (policy_eth0 / policy_eth1), so anyone who deliberately picked a mode keeps
+# it, and anyone who never chose gets the new default.
+
+[ -f /etc/config/ethpower ] || exit 0
+
+[ "$(uci -q get ethpower.@ethpower[0].policy)" = "auto" ] || exit 0
+
+uci -q set ethpower.@ethpower[0].policy='on'
+uci -q commit ethpower
+logger -t eth-powersave "migrated global policy auto -> on (ALDPS handles the saving)"
+
+exit 0

@@ -54,7 +54,7 @@ Photonicat 2，在原有基础上进行了多方面的增强与升级：
    libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses5-dev libncursesw5-dev libpython3-dev \
    libreadline-dev libssl-dev libtool llvm lrzsz msmtp ninja-build p7zip p7zip-full patch pkgconf \
    python3 python3-pyelftools python3-setuptools qemu-utils rsync scons squashfs-tools subversion \
-   swig texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev
+   swig texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev llvm
    ```
 
 3. 下载源代码，更新 feeds 并选择配置

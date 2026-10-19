@@ -20,25 +20,47 @@ if [ "${ACTION}" = "add" ]; then
         USB_DEV=$(find /sys/devices/platform/soc/23000000.usb -name "xhci-hcd.*.auto" | head -1)
         USB_BASENAME="$(basename ${USB_DEV})"
         ADDED_DEV=$DEVPATH
-        if [[ "${ADDED_DEV}" == "*platform/soc/23000000.usb/xhci-hcd.*" ]]; then
+        # Glob matches need case: hotplug runs under busybox sh, where a
+        # quoted [[ pattern ]] never matches and both branches below were
+        # dead code -- the stale-path repair never ran, so every add
+        # appended a fresh stock radio instead of fixing the real one.
+        case "${ADDED_DEV}" in
+        *platform/soc/23000000.usb/xhci-hcd.*)
             IGNORE_ACTION="1"
-        fi
+            ;;
+        esac
 
-        if [ "${USB_BASENAME}" != x"" ]; then
+        if [ x"${USB_BASENAME}" != x"" ]; then
             WLAN_CONFIG_CHANGED="0"
             while true; do
                 USB_WLAN_DUP="0"
                 i="0"
+                # Count wifi-device sections, not wifi-iface ones. A card is
+                # duplicated when a stale radio section survives a re-enumeration
+                # under a new xhci-hcd.N.auto path, and that is a *device*-level
+                # fact. Counting ifaces made any second vif on the onboard radio
+                # look like a second card: the WiFi-as-WAN upstream adds
+                # wifinet_sta alongside default_radio0, so every boot deleted the
+                # radio and the STA with it, and the upstream could never be
+                # turned back on after a restart.
                 while true; do
-                    RADIO_IFACE_SECTION="$(uci show wireless.@wifi-iface[$i] | head -n1 | cut -f1 -d=)"
-                    RADIO_DEV="$(uci -q get ${RADIO_IFACE_SECTION}.device)"
-                    if [ x"${RADIO_DEV}" = x"" ]; then
+                    RADIO_SECTION="$(uci show wireless.@wifi-device[$i] 2>/dev/null | head -n1 | cut -f1 -d=)"
+                    if [ x"${RADIO_SECTION}" = x"" ]; then
                         break
                     fi
+                    RADIO_DEV="${RADIO_SECTION#wireless.}"
 
-                    BUS="$(uci -q get wireless.${RADIO_DEV}.path)"
+                    BUS="$(uci -q get ${RADIO_SECTION}.path)"
 
-                    if [[ "${BUS}" == "*platform/soc/23000000.usb/xhci-hcd.*" ]]; then
+                    IS_ONBOARD_USB_WLAN="0"
+                    case "${BUS}" in
+                    *platform/soc/23000000.usb/xhci-hcd.*)
+                        IS_ONBOARD_USB_WLAN="1"
+                        ;;
+                    esac
+
+                    if [ x"${IS_ONBOARD_USB_WLAN}" = x"1" ]; then
+                        USB_RADIO_DEV="${RADIO_DEV}"
                         USB_WLAN_DUP="$(expr ${USB_WLAN_DUP} + 1)"
 
                         if [ "${USB_WLAN_DUP}" -le 1 ]; then
@@ -48,15 +70,33 @@ if [ "${ACTION}" = "add" ]; then
                                 WIFI_DEVICE=$(echo ${BUS} | sed "s/xhci-hcd.*.auto/${USB_BASENAME}/g")
 
                                 if [ x"${WIFI_DEVICE}" != x"" -a -d "/sys/devices/${WIFI_DEVICE}" ]; then
-                                    uci set wireless.${RADIO_DEV}.path="${WIFI_DEVICE}"
+                                    uci set ${RADIO_SECTION}.path="${WIFI_DEVICE}"
                                     uci commit wireless
                                     USB_DEV_DETECTED="1"
                                     WLAN_CONFIG_CHANGED="1"
                                 fi
                             fi
                         else
-                            uci delete wireless.${RADIO_DEV}
-                            uci delete ${RADIO_IFACE_SECTION}
+                            # Collect the orphaned vifs by name before deleting
+                            # anything: @wifi-iface[] indices shift as sections
+                            # are removed, so deleting mid-walk skips entries.
+                            DROP_IFACES=""
+                            j="0"
+                            while true; do
+                                IFACE_SECTION="$(uci show wireless.@wifi-iface[$j] 2>/dev/null | head -n1 | cut -f1 -d=)"
+                                if [ x"${IFACE_SECTION}" = x"" ]; then
+                                    break
+                                fi
+                                if [ x"$(uci -q get ${IFACE_SECTION}.device)" = x"${RADIO_DEV}" ]; then
+                                    DROP_IFACES="${DROP_IFACES} ${IFACE_SECTION}"
+                                fi
+                                j="$(expr $j + 1)"
+                            done
+
+                            for IFACE_SECTION in ${DROP_IFACES}; do
+                                uci -q delete ${IFACE_SECTION}
+                            done
+                            uci delete ${RADIO_SECTION}
                             uci commit wireless
                             WLAN_CONFIG_CHANGED="1"
                             break
@@ -75,6 +115,23 @@ if [ "${ACTION}" = "add" ]; then
 
         if [ x"${USB_DEV_DETECTED}" = x"1" ]; then
             wifi
+        fi
+
+        if [ x"${IGNORE_ACTION}" = x"1" ]; then
+            # The phy registers before the card's firmware is ready, so the
+            # wifi up above can race it: netifd then claims the radio is up
+            # while the card carries no interface at all, and nothing ever
+            # retries -- the AP stays down until a reboot. One delayed kick,
+            # only if the card still has no netifd-managed (phyN-*) interface
+            # by then; a bare kernel-default wlan0 does not count.
+            ADDED_PHY="${DEVPATH##*/}"
+            (
+                sleep 25
+                [ -d "/sys/class/ieee80211/${ADDED_PHY}" ] || exit 0
+                [ x"$(uci -q get wireless.${USB_RADIO_DEV}.disabled)" = x"1" ] && exit 0
+                ls /sys/class/net 2>/dev/null | grep -q "^${ADDED_PHY}-" && exit 0
+                /sbin/wifi
+            ) &
         fi
     fi
 

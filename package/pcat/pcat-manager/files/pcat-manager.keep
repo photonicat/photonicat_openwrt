@@ -1,0 +1,5 @@
+# Installed as /lib/upgrade/keep.d/pcat-manager: the daemon's user settings
+# (scheduled power on/off, car mode, charge limit, modem APN/auth) are not a
+# package conffile, so without this a firmware update silently wiped them
+# (pcat-manager-web #118).
+/etc/pcat-manager-userdata.conf

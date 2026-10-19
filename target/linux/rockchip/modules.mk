@@ -34,7 +34,8 @@ define KernelPackage/drm-rockchip
 	CONFIG_DRM_PANEL_BRIDGE=y \
 	CONFIG_DRM_PANEL_SIMPLE \
 	CONFIG_ROCKCHIP_DW_HDMI_QP=y@ge6.12 \
-	CONFIG_PHY_ROCKCHIP_SAMSUNG_HDPTX=y@ge6.12
+	CONFIG_PHY_ROCKCHIP_SAMSUNG_HDPTX=y@ge6.12 \
+	CONFIG_DRM_AUX_BRIDGE
   FILES:= \
 	$(LINUX_DIR)/drivers/gpu/drm/bridge/synopsys/dw-hdmi.ko \
 	$(LINUX_DIR)/drivers/gpu/drm/bridge/synopsys/dw-hdmi-cec.ko \
@@ -47,7 +48,8 @@ define KernelPackage/drm-rockchip
 	$(LINUX_DIR)/drivers/gpu/drm/rockchip/rockchipdrm.ko \
 	$(LINUX_DIR)/drivers/media/cec/core/cec.ko \
 	$(LINUX_DIR)/drivers/gpu/drm/bridge/synopsys/dw-hdmi-qp.ko@ge6.12 \
-	$(LINUX_DIR)/drivers/gpu/drm/display/drm_dp_aux_bus.ko@ge6.12
+	$(LINUX_DIR)/drivers/gpu/drm/display/drm_dp_aux_bus.ko@ge6.12 \
+	$(LINUX_DIR)/drivers/gpu/drm/bridge/aux-bridge.ko
   AUTOLOAD:=$(call AutoProbe,dw-hdmi-cec phy-rockchip-inno-hdmi dw-hdmi-qp rockchipdrm,1)
 endef
 
@@ -74,3 +76,70 @@ define KernelPackage/saradc-rockchip/description
 endef
 
 $(eval $(call KernelPackage,saradc-rockchip))
+
+define KernelPackage/phy-rockchip-usbdp
+  SUBMENU:=$(USB_MENU)
+  TITLE:=Rockchip USBDP COMBO PHY Driver
+  DEPENDS:=@TARGET_rockchip +kmod-usb-dwc3 +kmod-drm-rockchip
+  KCONFIG:= \
+	CONFIG_PHY_ROCKCHIP_USBDP
+  FILES:= \
+	$(LINUX_DIR)/drivers/phy/rockchip/phy-rockchip-usbdp.ko
+  AUTOLOAD:=$(call AutoProbe,phy-rockchip-usbdp)
+endef
+
+define KernelPackage/phy-rockchip-usbdp/description
+  Support for Rockchip USBDP COMBO PHY Driver
+endef
+
+$(eval $(call KernelPackage,phy-rockchip-usbdp))
+define KernelPackage/sound-soc-rockchip-sai
+  SUBMENU:=$(SOUND_MENU)
+  TITLE:=Rockchip SAI support
+  DEPENDS:=@TARGET_rockchip +kmod-sound-soc-core
+  KCONFIG:=CONFIG_SND_SOC_ROCKCHIP_SAI
+  FILES:=$(LINUX_DIR)/sound/soc/rockchip/snd-soc-rockchip-sai.ko
+  AUTOLOAD:=$(call AutoProbe,snd-soc-rockchip-sai)
+endef
+
+define KernelPackage/sound-soc-rockchip-sai/description
+  Serial audio interface (SAI) driver for RK3576 and newer Rockchip SoCs.
+endef
+
+$(eval $(call KernelPackage,sound-soc-rockchip-sai))
+
+define KernelPackage/sound-soc-simple-card
+  SUBMENU:=$(SOUND_MENU)
+  TITLE:=simple-audio-card support
+  DEPENDS:=+kmod-sound-soc-core
+  KCONFIG:= \
+	CONFIG_SND_SIMPLE_CARD \
+	CONFIG_SND_SIMPLE_CARD_UTILS
+  FILES:= \
+	$(LINUX_DIR)/sound/soc/generic/snd-soc-simple-card.ko \
+	$(LINUX_DIR)/sound/soc/generic/snd-soc-simple-card-utils.ko
+  AUTOLOAD:=$(call AutoProbe,snd-soc-simple-card)
+endef
+
+define KernelPackage/sound-soc-simple-card/description
+  ASoC simple sound card support, as used by devicetree
+  "simple-audio-card" nodes.
+endef
+
+$(eval $(call KernelPackage,sound-soc-simple-card))
+
+define KernelPackage/sound-soc-bt-sco
+  SUBMENU:=$(SOUND_MENU)
+  TITLE:=Dummy BT SCO / modem PCM codec
+  DEPENDS:=+kmod-sound-soc-core
+  KCONFIG:=CONFIG_SND_SOC_BT_SCO
+  FILES:=$(LINUX_DIR)/sound/soc/codecs/snd-soc-bt-sco.ko
+  AUTOLOAD:=$(call AutoProbe,snd-soc-bt-sco)
+endef
+
+define KernelPackage/sound-soc-bt-sco/description
+  Dummy codec driver for digital PCM links that have no real codec,
+  such as Bluetooth SCO or a cellular modem's PCM voice interface.
+endef
+
+$(eval $(call KernelPackage,sound-soc-bt-sco))

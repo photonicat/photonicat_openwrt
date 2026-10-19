@@ -87,14 +87,34 @@ service_start() {
 }
 
 service_stop() {
-	local try
+	local try=0
+	local step=0.05
+	local ticks=$((SERVICE_STOP_TIME * 20))
+
 	SERVICE_SIG="${SERVICE_SIG:-$SERVICE_SIG_STOP}" service -K "$@" || return 1
-	while [ $((try++)) -lt $SERVICE_STOP_TIME ]; do
+
+	# Poll at 50ms rather than 1s. "try" starts at zero, so the first
+	# liveness check runs before the kernel can have reaped the process we
+	# just signalled: it always fails, and a 1s tick therefore charged every
+	# caller a full second even for a daemon that exits immediately. Same
+	# SERVICE_STOP_TIME budget, 20x the resolution.
+	#
+	# Fractional sleep needs busybox FLOAT_DURATION, which is not on for
+	# every config built from this tree. Where it is missing the first sleep
+	# fails immediately, so drop back to the old 1s tick and restart the
+	# count - otherwise the loop would spin through the whole budget without
+	# waiting and SIGKILL a daemon that was still shutting down.
+	while [ $((try++)) -lt $ticks ]; do
 		service -C "$@" || return 0
-		sleep 1
+		sleep $step 2>/dev/null || {
+			step=1
+			ticks=$SERVICE_STOP_TIME
+			try=1
+			sleep 1
+		}
 	done
 	SERVICE_SIG="KILL" service -K "$@"
-	sleep 1
+	sleep 0.1 2>/dev/null || sleep 1
 	! service -C "$@"
 }
 

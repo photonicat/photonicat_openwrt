@@ -9,9 +9,9 @@ PKG_RELEASE:=1
 
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://github.com/rockchip-linux/rkbin.git
-PKG_SOURCE_DATE:=2024-10-18
-PKG_SOURCE_VERSION:=12660714c81be85350a4092542e2ff599aa5adcb
-PKG_MIRROR_HASH:=30f8ba3ca250dac4c60d1b642e7b3436daf091ace67f600a3bfdd5983bfa98a6
+PKG_SOURCE_DATE:=2026-06-26
+PKG_SOURCE_VERSION:=3e288fe814e059dd06833495f845cab04ac20a5c
+PKG_MIRROR_HASH:=966d8d8730caf2cba01ac1d39dd6f20cdd5f8ee30daa9ff917d02a93950d848f
 
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Tianling Shen <cnsztl@immortalwrt.org>
@@ -38,7 +38,7 @@ endef
 define rkbin/rk3328
   DEPENDS:=@TARGET_rockchip_armv8
   ATF:=rk33/rk322xh_bl31_v1.49.elf
-  TPL:=rk33/rk3328_ddr_333MHz_v1.19.bin
+  TPL:=rk33/rk3328_ddr_333MHz_v1.22.bin
   SPL:=rk33/rk322xh_miniloader_v2.50.bin
 endef
 
@@ -51,38 +51,38 @@ endef
 
 define rkbin/rk3528
   DEPENDS:=@TARGET_rockchip_armv8
-  ATF:=rk35/rk3528_bl31_v1.17.elf
-  TPL:=rk35/rk3528_ddr_1056MHz_v1.10.bin
+  ATF:=rk35/rk3528_bl31_v1.21.elf
+  TPL:=rk35/rk3528_ddr_1056MHz_v1.14.bin
 endef
 
 define rkbin/rk3566
   DEPENDS:=@TARGET_rockchip_armv8
-  ATF:=rk35/rk3568_bl31_v1.44.elf
-  TPL:=rk35/rk3566_ddr_1056MHz_v1.23.bin
+  ATF:=rk35/rk3568_bl31_v1.46.elf
+  TPL:=rk35/rk3566_ddr_1056MHz_v1.26.bin
 endef
 
 define rkbin/rk3568
   DEPENDS:=@TARGET_rockchip_armv8
-  ATF:=rk35/rk3568_bl31_v1.44.elf
+  ATF:=rk35/rk3568_bl31_v1.46.elf
 
 ifdef CONFIG_TARGET_rockchip_armv8_DEVICE_ariaboard_photonicat
-  TPL:=rk35/rk3568_ddr_1332MHz_v1.23.bin
+  TPL:=rk35/rk3568_ddr_1332MHz_v1.26.bin
 else
-  TPL:=rk35/rk3568_ddr_1560MHz_v1.23.bin
+  TPL:=rk35/rk3568_ddr_1560MHz_v1.26.bin
 endif
 
 endef
 
 define rkbin/rk3576
   DEPENDS:=@TARGET_rockchip_armv8
-  ATF:=rk35/rk3576_bl31_v1.12.elf
-  TPL:=rk35/rk3576_ddr_lp4_2112MHz_lp5_2736MHz_v1.08.bin
+  ATF:=rk35/rk3576_bl31_v1.25.elf
+  TPL:=rk35/rk3576_ddr_lp4_2112MHz_lp5_2736MHz_v1.13.bin
 endef
 
 define rkbin/rk3588
   DEPENDS:=@TARGET_rockchip_armv8
-  ATF:=rk35/rk3588_bl31_v1.47.elf
-  TPL:=rk35/rk3588_ddr_lp4_2112MHz_lp5_2400MHz_v1.18.bin
+  ATF:=rk35/rk3588_bl31_v1.56.elf
+  TPL:=rk35/rk3588_ddr_lp4_2112MHz_lp5_2400MHz_v1.24.bin
 endef
 
 VARIANTS:= \

@@ -1,0 +1,27 @@
+From 0c5375b06060fa40a8f8ce2e926bde125fdf6c3b Mon Sep 17 00:00:00 2001
+From: Liao Yuanhong <liaoyuanhong@vivo.com>
+Date: Thu, 28 Aug 2025 20:23:57 +0800
+Subject: [PATCH] phy: rockchip: usbdp: Remove redundant ternary operators
+
+Remove redundant ternary operators to clean up the code.
+
+Signed-off-by: Liao Yuanhong <liaoyuanhong@vivo.com>
+Link: https://lore.kernel.org/r/20250828122401.17441-4-liaoyuanhong@vivo.com
+Signed-off-by: Vinod Koul <vkoul@kernel.org>
+---
+ drivers/phy/rockchip/phy-rockchip-usbdp.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/phy/rockchip/phy-rockchip-usbdp.c b/drivers/phy/rockchip/phy-rockchip-usbdp.c
+index 010e9d2d6fac8f..fba35510d88ced 100644
+--- a/drivers/phy/rockchip/phy-rockchip-usbdp.c
++++ b/drivers/phy/rockchip/phy-rockchip-usbdp.c
+@@ -666,7 +666,7 @@ static int rk_udphy_orien_sw_set(struct typec_switch_dev *sw,
+ 		goto unlock_ret;
+ 	}
+ 
+-	udphy->flip = (orien == TYPEC_ORIENTATION_REVERSE) ? true : false;
++	udphy->flip = orien == TYPEC_ORIENTATION_REVERSE;
+ 	rk_udphy_set_typec_default_mapping(udphy);
+ 	rk_udphy_usb_bvalid_enable(udphy, true);
+ 

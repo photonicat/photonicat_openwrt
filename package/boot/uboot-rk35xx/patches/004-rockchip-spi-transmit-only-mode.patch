@@ -1,0 +1,66 @@
+rockchip spi: only clock in data when the caller wants it
+
+rockchip_spi_config() keyed the transfer mode off dout alone, so a write-only
+transfer (dout set, din NULL) ran in TMOD_TR -- transmit AND receive -- and
+clocked data in that nobody asked for. rockchip_spi_xfer() then set
+toread = todo unconditionally and had to drain a byte from the RX FIFO for
+every byte written, so the polling loop did roughly twice the MMIO of a
+transfer whose entire cost is MMIO.
+
+Measured on a photonicat2 (RK3576) pushing its SPI panel from U-Boot: ~1us
+per byte on both a 344-byte and a 118-byte transfer, where the configured
+49.5MHz predicts 0.16us. The cost scaled with bytes, not with transfers, which
+is what pointed at the per-byte FIFO drain rather than per-transfer overhead.
+
+TMOD_TO is already defined in rk_spi.h. Select it when there is nothing to
+receive, and skip the read side of the loop.
+
+--- a/drivers/spi/rk_spi.c
++++ b/drivers/spi/rk_spi.c
+@@ -380,14 +380,25 @@
+ 	return 0;
+ }
+ 
+-static int rockchip_spi_config(struct rockchip_spi_priv *priv, const void *dout)
++static int rockchip_spi_config(struct rockchip_spi_priv *priv,
++			       const void *dout, const void *din)
+ {
+ 	struct rockchip_spi *regs = priv->regs;
+ 	uint ctrlr0 = priv->cr0;
+ 	u32 tmod;
+ 
+-	if (dout)
++	/*
++	 * Only ask the controller for the direction actually wanted. This used
++	 * to key off dout alone, so a write-only transfer (dout set, din NULL)
++	 * ran in TMOD_TR and clocked data in as well, which the xfer loop then
++	 * had to drain a byte at a time from the RX FIFO. That roughly doubled
++	 * the MMIO traffic of a loop whose entire cost is MMIO: a 344-byte
++	 * write measured ~1us/byte where 49.5MHz predicts 0.16us.
++	 */
++	if (dout && din)
+ 		tmod = TMOD_TR;
++	else if (dout)
++		tmod = TMOD_TO;
+ 	else
+ 		tmod = TMOD_RO;
+ 
+@@ -420,7 +431,7 @@
+ 	int toread, towrite;
+ 	int ret;
+ 
+-	rockchip_spi_config(priv, dout);
++	rockchip_spi_config(priv, dout, din);
+ 
+ 	debug("%s: dout=%p, din=%p, len=%x, flags=%lx\n", __func__, dout, din,
+ 	      len, flags);
+@@ -438,7 +449,8 @@
+ 		writel(todo - 1, &regs->ctrlr1);
+ 		rkspi_enable_chip(regs, true);
+ 
+-		toread = todo;
++		/* Nothing arrives in TMOD_TO, so do not wait for it. */
++		toread = din ? todo : 0;
+ 		towrite = todo;
+ 		while (toread || towrite) {
+ 			u32 status = readl(&regs->sr);

@@ -1,0 +1,26 @@
+#!/bin/sh /etc/rc.common
+
+START=12
+STOP=89
+
+start() {
+	# glib takes the local zone from $TZ or /etc/localtime only. Images
+	# without zoneinfo have neither -- just the POSIX string in /etc/TZ --
+	# so the daemon ran on UTC while everything else used local time, and
+	# scheduled power events fired hours off (pcat-manager-web #118).
+	[ -z "$TZ" ] && [ -s /etc/TZ ] && export TZ="$(cat /etc/TZ)"
+	service_start /usr/bin/pcat-manager -D
+}
+
+stop() {
+	service_stop /usr/bin/pcat-manager
+}
+
+restart() {
+	stop
+	start
+}
+
+shutdown() {
+	stop
+}

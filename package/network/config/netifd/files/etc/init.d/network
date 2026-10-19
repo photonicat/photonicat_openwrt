@@ -36,7 +36,8 @@ reload_service() {
 stop_service() {
 	[ -x /sbin/wifi ] && /sbin/wifi down
 	ifdown -a
-	sleep 1
+	# Brief settle after ifdown (needs busybox FLOAT_DURATION).
+	sleep 0.1
 }
 
 validate_atm_bridge_section()
@@ -139,5 +140,5 @@ service_triggers()
 
 shutdown() {
 	ifdown -a
-	sleep 1
+	sleep 0.1
 }

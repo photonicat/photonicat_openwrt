@@ -77,7 +77,7 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
  obj-$(CONFIG_MFD_RK8XX_SPI)	+= rk8xx-spi.o
 --- /dev/null
 +++ b/drivers/mfd/rockchip-mfpwm.c
-@@ -0,0 +1,340 @@
+@@ -0,0 +1,357 @@
 +// SPDX-License-Identifier: GPL-2.0-or-later
 +/*
 + * Copyright (c) 2025 Collabora Ltd.
@@ -255,6 +255,26 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +}
 +EXPORT_SYMBOL_NS_GPL(mfpwm_release, ROCKCHIP_MFPWM);
 +
++int mfpwm_get_mode(const struct rockchip_mfpwm_func *pwmf)
++{
++	struct rockchip_mfpwm *mfpwm;
++	int ret;
++
++	ret = mfpwm_check_pwmf(pwmf, "mfpwm_acquire");
++	if (ret)
++		return ret;
++
++	mfpwm = pwmf->parent;
++
++	guard(spinlock_irqsave)(&mfpwm->state_lock);
++
++	if (!rockchip_pwm_v4_is_enabled(mfpwm_reg_read(mfpwm->base, PWMV4_REG_ENABLE)))
++		return -1;
++
++	return mfpwm_reg_read(mfpwm->base, PWMV4_REG_CTRL) & PWMV4_MODE_MASK;
++}
++EXPORT_SYMBOL_NS_GPL(mfpwm_get_mode, ROCKCHIP_MFPWM);
++
 +/**
 + * mfpwm_register_subdev - register a single mfpwm_func
 + * @mfpwm: pointer to the parent &struct rockchip_mfpwm
@@ -282,9 +302,6 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +	cell.name = name;
 +	cell.platform_data = func;
 +	cell.pdata_size = sizeof(*func);
-+	// cell.ignore_resource_conflicts = true;
-+	// cell.resources = mfpwm->pdev->resource;
-+	// cell.num_resources = mfpwm->pdev->num_resources;
 +
 +	return devm_mfd_add_devices(&mfpwm->pdev->dev, func->id, &cell, 1, NULL,
 +				    0, NULL);
@@ -294,7 +311,7 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +{
 +	int ret;
 +
-+	ret = mfpwm_register_subdev(mfpwm, "pwm-rockchip-v4");
++	ret = mfpwm_register_subdev(mfpwm, "rockchip-pwm-v4");
 +	if (ret)
 +		return ret;
 +
@@ -418,9 +435,12 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 +MODULE_AUTHOR("Nicolas Frattaroli <nicolas.frattaroli@collabora.com>");
 +MODULE_DESCRIPTION("Rockchip MFPWM Driver");
 +MODULE_LICENSE("GPL");
+diff --git a/include/linux/mfd/rockchip-mfpwm.h b/include/linux/mfd/rockchip-mfpwm.h
+new file mode 100644
+index 000000000000..dbf1588a4382
 --- /dev/null
 +++ b/include/linux/mfd/rockchip-mfpwm.h
-@@ -0,0 +1,454 @@
+@@ -0,0 +1,470 @@
 +/* SPDX-License-Identifier: GPL-2.0-or-later */
 +/*
 + * Copyright (c) 2025 Collabora Ltd.
@@ -873,5 +893,21 @@ Signed-off-by: Nicolas Frattaroli <nicolas.frattaroli@collabora.com>
 + * allowing other device functions to claim it.
 + */
 +extern void mfpwm_release(const struct rockchip_mfpwm_func *pwmf);
++
++/**
++ * mfpwm_get_mode - get the current mode the hardware is in
++ * @pwmf: pointer to a &struct rockchip_mfpwm_func
++ *
++ * Check the hardware registers of the PWM hardware to determine which mode it
++ * is currently operating in, if any.
++ *
++ * Returns:
++ *   - %-EINVAL if @pwmf is %NULL or an error pointer
++ *   - %-1 if the PWM hardware is off, regardless of operating mode
++ *   - %PWMV4_MODE_ONESHOT if PWM hardware is in one-shot output mode
++ *   - %PWMV4_MODE_CONT if PWM hardware is in continuous output mode
++ *   - %PWMV4_MODE_CAPTURE if PWM hardware is in capture mode
++ */
++extern int mfpwm_get_mode(const struct rockchip_mfpwm_func *pwmf);
 +
 +#endif /* __SOC_ROCKCHIP_MFPWM_H__ */

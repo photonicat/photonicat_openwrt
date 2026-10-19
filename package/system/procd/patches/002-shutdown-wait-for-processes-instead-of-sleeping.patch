@@ -1,0 +1,133 @@
+diff --git a/state.c b/state.c
+index fb81248..97de724 100644
+--- a/state.c
++++ b/state.c
+@@ -12,11 +12,13 @@
+  * GNU General Public License for more details.
+  */
+ 
++#include <dirent.h>
+ #include <fcntl.h>
+ #include <pwd.h>
+ #include <sys/reboot.h>
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <termios.h>
+ #include <unistd.h>
+ #include <sys/types.h>
+ #include <signal.h>
+@@ -95,6 +97,72 @@ static void set_console(void)
+ 		set_stdio(tty);
+ }
+ 
++/*
++ * Wait for the processes we just signalled to actually go away, rather than
++ * sleeping for a fixed second whether or not anything is still running.
++ * Returns as soon as no user process besides ourselves is left, or when the
++ * budget is used up - so a daemon that needs the full second still gets it,
++ * while a system that is already quiet costs a single poll.
++ *
++ * Kernel threads have an empty cmdline and cannot be signalled, so they are
++ * not counted. Zombies look the same and are not waited for either, which is
++ * what we want: SIGCHLD is set to SIG_IGN by the caller, so the kernel reaps
++ * them for us.
++ */
++static void wait_for_procs(unsigned int timeout_ms)
++{
++	unsigned int waited;
++
++	for (waited = 0; ; waited += 20) {
++		struct dirent *e;
++		bool alive = false;
++		DIR *dir;
++
++		dir = opendir("/proc");
++		if (!dir) {
++			/*
++			 * No /proc to look at - K90umount may already have taken
++			 * it away. We cannot tell what is still running, so fall
++			 * back to the fixed wait this replaced rather than
++			 * charging ahead with no grace period at all.
++			 */
++			unsigned int left = waited < timeout_ms ?
++					    timeout_ms - waited : 0;
++
++			sleep(left / 1000);
++			usleep((left % 1000) * 1000);
++			return;
++		}
++
++		while ((e = readdir(dir)) != NULL) {
++			char path[32], c;
++			int pid, fd;
++
++			pid = atoi(e->d_name);
++			if (pid <= 1)
++				continue;
++
++			snprintf(path, sizeof(path), "/proc/%d/cmdline", pid);
++			fd = open(path, O_RDONLY);
++			if (fd < 0)
++				continue;
++
++			if (read(fd, &c, 1) > 0)
++				alive = true;
++			close(fd);
++
++			if (alive)
++				break;
++		}
++		closedir(dir);
++
++		if (!alive || waited >= timeout_ms)
++			return;
++
++		usleep(20000);
++	}
++}
++
+ static void perform_halt()
+ {
+ 	if (reboot_event == RB_POWER_OFF)
+@@ -102,8 +170,14 @@ static void perform_halt()
+ 	else
+ 		LOG("- reboot -\n");
+ 
+-	/* Allow time for last message to reach serial console, etc */
+-	sleep(1);
++	/*
++	 * Let whatever is already queued on the console drain. This used to be
++	 * a blind sleep(1), which is both too long for any real console and no
++	 * guarantee for a slow one; tcdrain waits for exactly as long as the
++	 * hardware needs, and fails harmlessly if stderr is not a tty.
++	 */
++	fflush(stderr);
++	tcdrain(STDERR_FILENO);
+ 
+ 	if (is_container()) {
+ 		reboot(reboot_event);
+@@ -183,16 +257,21 @@ static void state_enter(void)
+ 		break;
+ 
+ 	case STATE_HALT:
+-		// To prevent killed processes from interrupting the sleep
++		// To prevent killed processes from interrupting the wait
+ 		signal(SIGCHLD, SIG_IGN);
+ 		LOG("- SIGTERM processes -\n");
+ 		kill(-1, SIGTERM);
++		wait_for_procs(1000);
++		/*
++		 * sync() after the wait, not before it: the point of the grace
++		 * period is to let SIGTERM handlers write their state out, and
++		 * a sync issued before they have run cannot see those writes.
++		 */
+ 		sync();
+-		sleep(1);
+ 		LOG("- SIGKILL processes -\n");
+ 		kill(-1, SIGKILL);
++		wait_for_procs(200);
+ 		sync();
+-		sleep(1);
+ #ifndef DISABLE_INIT
+ 		perform_halt();
+ #else

@@ -36,9 +36,10 @@
 
 --- /dev/null
 +++ b/drivers/staging/photonicat-usb-wdt/photonicat-usb-wdt.c
-@@ -0,0 +1,203 @@
+@@ -0,0 +1,247 @@
 +#include <linux/module.h>
 +#include <linux/kernel.h>
++#include <linux/string.h>
 +#include <linux/init.h>
 +#include <linux/timer.h>
 +#include <linux/usb.h>
@@ -62,18 +63,24 @@
 +	struct gpio_desc *reset_gpio;
 +	bool target_live;
 +	struct timer_list watchdog_timer;
-+	struct work_struct gpio_work;
++	struct delayed_work gpio_work;
 +	struct notifier_block usb_nb;
 +};
 +
-+static void pcat_usb_watchdog_gpio_work(struct work_struct *work)
++static void pcat_usb_watchdog_reset_pulse(
++	struct pcat_usb_watchdog_data *data)
 +{
-+	struct pcat_usb_watchdog_data *data = container_of(work,
-+		struct pcat_usb_watchdog_data, gpio_work);
-+
 +	gpiod_set_value(data->reset_gpio, 1);
 +	msleep(data->reset_ms);
 +	gpiod_set_value(data->reset_gpio, 0);
++}
++
++static void pcat_usb_watchdog_gpio_work(struct work_struct *work)
++{
++	struct pcat_usb_watchdog_data *data = container_of(to_delayed_work(work),
++		struct pcat_usb_watchdog_data, gpio_work);
++
++	pcat_usb_watchdog_reset_pulse(data);
 +}
 +
 +
@@ -112,7 +119,7 @@
 +
 +	if (!data->target_live) {
 +		dev_warn(data->dev, "Target device is not live, triggering reset!\n");
-+		schedule_work(&data->gpio_work);
++		schedule_delayed_work(&data->gpio_work, 0);
 +	}
 +
 +	mod_timer(&data->watchdog_timer,
@@ -182,16 +189,53 @@
 +		return ret;
 +	}
 +
-+	INIT_WORK(&wdt_data->gpio_work, pcat_usb_watchdog_gpio_work);
++	INIT_DELAYED_WORK(&wdt_data->gpio_work, pcat_usb_watchdog_gpio_work);
 +
 +	wdt_data->usb_nb.notifier_call = pcat_usb_watchdog_usb_notify;
 +	usb_register_notify(&wdt_data->usb_nb);
 +
 +	timer_setup(&wdt_data->watchdog_timer, pcat_usb_watchdog_timer_callback, 0);
 +
-+	msleep(1000);
-+	pcat_usb_watchdog_gpio_work(&wdt_data->gpio_work);
-+	
++	/*
++	 * Reset the hub here and now, synchronously.
++	 *
++	 * This used to be msleep(1000) followed by the pulse, which cost 1.1s of
++	 * every boot (initcall_debug: pcat_usb_watchdog_init 1100477 usecs, the
++	 * largest single initcall on the board). Deferring the same 1s to a
++	 * workqueue removed it from the critical path but made things worse: with
++	 * probe no longer blocking, the rest of the initcall chain ran sooner, so
++	 * xhci-hcd registered at ~1.18s and started enumerating -- and the pulse,
++	 * still 1s after probe, landed at ~1.47s right on top of it. The hub was
++	 * reset mid-enumeration and usbcore then retried every ~4.25s:
++	 *
++	 *   boot A  hub up at 24.06s after 5 failed attempts, FM350 at 30.81s
++	 *   boot B  hub up at 37.27s,                         FM350 at 38.34s
++	 *   boot C  hub up at  6.19s,                         FM350 at 28.27s
++	 *
++	 * The 1s was never justified: it is not in the GL852G datasheet, whose
++	 * only requirement is that an external reset last longer than the
++	 * internal power-good reset (released ~2.7us after power good). reset_ms
++	 * is 50ms, ~18000x that, so the pulse itself is far inside spec.
++	 *
++	 * Doing it synchronously in probe costs reset_ms rather than 1000+reset_ms
++	 * and, because this driver's initcall runs before xhci-hcd's, guarantees
++	 * the hub is out of reset and settled before the bus enumerates. Rails
++	 * have been up since the bootloader, so there is nothing left to wait for.
++	 *
++	 * 2026-08-07: do NOT skip this pulse when U-Boot already pulsed the
++	 * hub (pcat_usb_hub_reset=done in bootargs). r7885 tried that and the
++	 * hub was never seen at all: a GL3523 that finishes its SPI config
++	 * load before xhci-hcd registers does not attach and does not retry
++	 * -- no 4.25s ladder, nothing until the watchdog's 30s recovery pulse
++	 * (hub at 37.3s). The hub only attaches reliably when its post-reset
++	 * attach window opens with the controller already up. The early
++	 * U-Boot release is still worthwhile: it gives the V1.2 board's
++	 * otherwise-floating HUB_RST_n a defined level from ~0.5s wall.
++	 */
++	if (strstr(saved_command_line, "pcat_usb_hub_reset=done"))
++		dev_info(dev, "U-Boot pulsed the hub reset too; pulsing anyway\n");
++	pcat_usb_watchdog_reset_pulse(wdt_data);
++
 +	/* Leave 30s for system startup. */
 +	mod_timer(&wdt_data->watchdog_timer, jiffies + msecs_to_jiffies(30000));
 +
@@ -207,7 +251,7 @@
 +	usb_unregister_notify(&wdt_data->usb_nb);
 +
 +	del_timer_sync(&wdt_data->watchdog_timer);
-+	cancel_work_sync(&wdt_data->gpio_work);
++	cancel_delayed_work_sync(&wdt_data->gpio_work);
 +
 +	wdt_data->reset_gpio = NULL;
 +	wdt_data->target_live = false;

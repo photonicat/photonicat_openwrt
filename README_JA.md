@@ -33,7 +33,7 @@ I18N: [English](README_EN.md) | [简体中文](README.md) | [日本語](README_J
    libltdl-dev libmpc-dev libmpfr-dev libncurses5-dev libncursesw5-dev libpython3-dev libreadline-dev \
    libssl-dev libtool llvm lrzsz mkisofs msmtp nano ninja-build p7zip p7zip-full patch pkgconf python3 \
    python3-pyelftools python3-setuptools qemu-utils rsync scons squashfs-tools subversion swig texinfo \
-   uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev
+   uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev llvm
    ```
 
 3. ソースコードをクローンし、`feeds` を更新し、設定する:

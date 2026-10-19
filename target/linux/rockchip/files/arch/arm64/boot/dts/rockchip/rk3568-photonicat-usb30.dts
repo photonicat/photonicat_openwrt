@@ -38,13 +38,6 @@
 		};
 	};
 
-	gmac0_xpcsclk: xpcs-gmac0-clock {
-		compatible = "fixed-clock";
-		clock-frequency = <125000000>;
-		clock-output-names = "clk_gmac0_xpcs_mii";
-		#clock-cells = <0>;
-	};
-
 	hdmi-con {
 		compatible = "hdmi-connector";
 		type = "a";
@@ -263,6 +256,7 @@
 };
 
 &combphy2 {
+	rockchip,sgmii-mac-sel = <0>;
 	status = "okay";
 };
 
@@ -284,20 +278,17 @@
 
 &gmac0 {
 	assigned-clocks = <&cru SCLK_GMAC0_RX_TX>;
-	assigned-clock-parents = <&gmac0_xpcsclk>;
-	power-domains = <&power RK3568_PD_PIPE>;
-	phys = <&combphy2 PHY_TYPE_SGMII>;
+	assigned-clock-parents = <&clk_gmac0_xpcs_mii>;
+	managed = "in-band-status";
+	pcs-handle = <&xpcs_mii0>;
 	phy-handle = <&sgmii_phy>;
 	phy-mode = "sgmii";
 	phy-supply = <&vcc_3v3>;
 	pinctrl-names = "default";
 	pinctrl-0 = <&gmac0_miim>;
-	rockchip,xpcs = <&xpcs>;
 	snps,reset-gpio = <&gpio3 RK_PC6 GPIO_ACTIVE_LOW>;
 	snps,reset-active-low;
 	snps,reset-delays-us = <0 20000 100000>;
-	tx_delay = <0xff>;
-	rx_delay = <0xff>;
 	status = "okay";
 };
 
@@ -632,6 +623,12 @@
 };
 
 &xpcs {
+	phys = <&combphy2 PHY_TYPE_SGMII>;
+	phy-names = "serdes";
+	status = "okay";
+};
+
+&xpcs_mii0 {
 	status = "okay";
 };
 
