@@ -60,10 +60,11 @@ Photonicat 2，在原有基础上进行了多方面的增强与升级：
 3. 下载源代码，更新 feeds 并选择配置
 
    ```bash
-   git clone https://github.com/coolsnowwolf/lede
-   cd lede
+   git clone https://github.com/photonicat/rockchip_rk3568_openwrt
+   cd rockchip_rk3568_openwrt
    ./scripts/feeds update -a
    ./scripts/feeds install -a
+   cp configs/photonicat2_base_defconfig .config #若需要编译photonicat初代版本的固件，则更换为photonicat_base_defconfig
    make menuconfig
    ```
 
