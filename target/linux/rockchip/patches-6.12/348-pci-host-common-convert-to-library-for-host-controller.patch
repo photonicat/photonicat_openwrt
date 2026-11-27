@@ -130,9 +130,9 @@ index 4051b9b61dace6..c1bc0d34348f44 100644
  
 +#include "pci-host-common.h"
 +
- static const struct pci_ecam_ops gen_pci_cfg_cam_bus_ops = {
- 	.bus_shift	= 16,
- 	.pci_ops	= {
+ static bool pci_dw_valid_device(struct pci_bus *bus, unsigned int devfn)
+ {
+ 	struct pci_config_window *cfg = bus->sysdata;
 diff --git a/drivers/pci/controller/pci-thunder-ecam.c b/drivers/pci/controller/pci-thunder-ecam.c
 index 08161065a89c35..b5b4a958e6a22b 100644
 --- a/drivers/pci/controller/pci-thunder-ecam.c

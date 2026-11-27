@@ -7,16 +7,19 @@ CONFIG_HAVE_DOT_CONFIG=y
 CONFIG_HOST_OS_LINUX=y
 # CONFIG_HOST_OS_MACOS is not set
 # CONFIG_TARGET_airoha is not set
-# CONFIG_TARGET_allwinner is not set
 # CONFIG_TARGET_sunxi is not set
+# CONFIG_TARGET_armsr is not set
 # CONFIG_TARGET_bcm27xx is not set
+# CONFIG_TARGET_loongarch64 is not set
 # CONFIG_TARGET_mediatek is not set
+# CONFIG_TARGET_ramips is not set
+# CONFIG_TARGET_qualcommax is not set
 # CONFIG_TARGET_qualcommbe is not set
+# CONFIG_TARGET_ipq40xx is not set
 CONFIG_TARGET_rockchip=y
 # CONFIG_TARGET_stm32 is not set
 # CONFIG_TARGET_siflower is not set
 # CONFIG_TARGET_starfive is not set
-# CONFIG_TARGET_x86 is not set
 CONFIG_TARGET_rockchip_armv8=y
 # CONFIG_TARGET_MULTI_PROFILE is not set
 # CONFIG_TARGET_rockchip_armv8_DEVICE_advantech_rsb4810 is not set
@@ -177,7 +180,7 @@ CONFIG_TARGET_UBIFS_JOURNAL_SIZE=""
 # Image Options
 #
 CONFIG_TARGET_KERNEL_PARTSIZE=64
-CONFIG_TARGET_ROOTFS_PARTSIZE=4096
+CONFIG_TARGET_ROOTFS_PARTSIZE=3072
 # CONFIG_TARGET_ROOTFS_PERSIST_VAR is not set
 # end of Target Images
 
@@ -541,6 +544,12 @@ CONFIG_VERSION_PRODUCT="photonicat"
 CONFIG_VERSION_HWREV="Rev1"
 CONFIG_VERSION_FILENAMES=y
 CONFIG_VERSION_CODE_FILENAMES=y
+# CONFIG_TARGET_BUTTON_CUSTOMIZATION is not set
+# CONFIG_TARGET_BUTTON_CUSTOMIZATION_FAILSAFE_DISABLED is not set
+# CONFIG_TARGET_BUTTON_CUSTOMIZATION_POWER_DISABLED is not set
+# CONFIG_TARGET_BUTTON_CUSTOMIZATION_REBOOT_DISABLED is not set
+# CONFIG_TARGET_BUTTON_CUSTOMIZATION_RESET_DISABLED is not set
+# CONFIG_TARGET_BUTTON_CUSTOMIZATION_RF_KILL_DISABLED is not set
 CONFIG_PER_FEED_REPO=y
 CONFIG_FEED_packages=y
 CONFIG_FEED_luci=y
@@ -1717,7 +1726,7 @@ CONFIG_BUSYBOX_CONFIG_NO_DEBUG_LIB=y
 # Library Tuning
 #
 # CONFIG_BUSYBOX_CONFIG_FEATURE_USE_BSS_TAIL is not set
-# CONFIG_BUSYBOX_CONFIG_FLOAT_DURATION is not set
+CONFIG_BUSYBOX_CONFIG_FLOAT_DURATION=y
 # CONFIG_BUSYBOX_CONFIG_FEATURE_RTMINMAX is not set
 # CONFIG_BUSYBOX_CONFIG_FEATURE_BUFFERS_USE_MALLOC is not set
 CONFIG_BUSYBOX_CONFIG_FEATURE_BUFFERS_GO_ON_STACK=y
@@ -2683,7 +2692,6 @@ CONFIG_DROPBEAR_KEX_REKEY_TIMEOUT=28800
 CONFIG_DROPBEAR_KEX_REKEY_DATA=1073741824
 CONFIG_DROPBEAR_AUTH_TIMEOUT=300
 CONFIG_DROPBEAR_MAX_AUTH_TRIES=10
-CONFIG_DROPBEAR_MAX_PUBKEY_QUERIES=15
 CONFIG_DROPBEAR_UNAUTH_CLOSE_DELAY=0
 CONFIG_DROPBEAR_MAX_UNAUTH_PER_IP=5
 CONFIG_DROPBEAR_MAX_UNAUTH_CLIENTS=30
@@ -2691,7 +2699,6 @@ CONFIG_DROPBEAR_DEFAULT_RECV_WINDOW=262144
 CONFIG_DROPBEAR_DEFAULT_KEEPALIVE=0
 CONFIG_DROPBEAR_DEFAULT_KEEPALIVE_LIMIT=3
 CONFIG_DROPBEAR_DEFAULT_IDLE_TIMEOUT=0
-CONFIG_DROPBEAR_DEFAULT_MAX_DURATION=0
 # end of Resource limits
 
 #
@@ -2768,7 +2775,7 @@ CONFIG_PACKAGE_netifd=y
 # CONFIG_PACKAGE_nft-qos is not set
 # CONFIG_PACKAGE_om-watchdog is not set
 CONFIG_PACKAGE_openwrt-keyring=y
-CONFIG_PACKAGE_opkg=y
+# CONFIG_PACKAGE_opkg is not set
 CONFIG_PACKAGE_procd=y
 
 #
@@ -2809,6 +2816,7 @@ CONFIG_PACKAGE_usign=y
 # CONFIG_PACKAGE_uxc is not set
 CONFIG_PACKAGE_wifi-scripts=y
 CONFIG_WIFI_SCRIPTS_UCODE=y
+# CONFIG_WIFI_SCRIPTS_WPS_BUTTON_DISABLED is not set
 CONFIG_PACKAGE_wireless-tools=y
 CONFIG_PACKAGE_zram-swap=y
 # CONFIG_PACKAGE_zyxel-bootconfig is not set
@@ -3610,6 +3618,11 @@ CONFIG_PACKAGE_kmod-oid-registry=y
 # end of Libraries
 
 #
+# MultiFunction Device (MFD) Support
+#
+# end of MultiFunction Device (MFD) Support
+
+#
 # Multiplexer Support
 #
 # CONFIG_PACKAGE_kmod-mux-core is not set
@@ -3903,7 +3916,7 @@ CONFIG_PACKAGE_kmod-fast-classifier=y
 # CONFIG_PACKAGE_kmod-geneve is not set
 CONFIG_PACKAGE_kmod-gre=y
 # CONFIG_PACKAGE_kmod-gre6 is not set
-CONFIG_PACKAGE_kmod-inet-diag=m
+CONFIG_PACKAGE_kmod-inet-diag=y
 # CONFIG_PACKAGE_kmod-inet-mptcp-diag is not set
 # CONFIG_PACKAGE_kmod-ip-vti is not set
 CONFIG_PACKAGE_kmod-ip6-tunnel=y
@@ -3928,7 +3941,7 @@ CONFIG_PACKAGE_kmod-l2tp=y
 # CONFIG_PACKAGE_kmod-nat46 is not set
 # CONFIG_PACKAGE_kmod-netconsole is not set
 # CONFIG_PACKAGE_kmod-netem is not set
-CONFIG_PACKAGE_kmod-netlink-diag=m
+CONFIG_PACKAGE_kmod-netlink-diag=y
 # CONFIG_PACKAGE_kmod-nlmon is not set
 # CONFIG_PACKAGE_kmod-nsh is not set
 # CONFIG_PACKAGE_kmod-openvswitch is not set
@@ -4013,8 +4026,6 @@ CONFIG_PACKAGE_kmod-eeprom-93cx6=y
 # CONFIG_PACKAGE_kmod-google-firmware is not set
 # CONFIG_PACKAGE_kmod-i6300esb-wdt is not set
 CONFIG_PACKAGE_kmod-ikconfig=y
-# CONFIG_PACKAGE_kmod-imx2-wdt is not set
-# CONFIG_PACKAGE_kmod-imx7-ulp-wdt is not set
 # CONFIG_PACKAGE_kmod-itco-wdt is not set
 CONFIG_PACKAGE_kmod-keys-encrypted=y
 CONFIG_PACKAGE_kmod-keys-trusted=y
@@ -4050,7 +4061,6 @@ CONFIG_PACKAGE_kmod-tpm=y
 # CONFIG_PACKAGE_kmod-tpm-i2c-atmel is not set
 # CONFIG_PACKAGE_kmod-tpm-i2c-infineon is not set
 # CONFIG_PACKAGE_kmod-ubootenv-nvram is not set
-# CONFIG_PACKAGE_kmod-wdt-sp805 is not set
 CONFIG_PACKAGE_kmod-zram=y
 CONFIG_KERNEL_ZRAM_BACKEND_LZO=y
 # CONFIG_KERNEL_ZRAM_BACKEND_LZ4 is not set
@@ -4065,6 +4075,11 @@ CONFIG_KERNEL_ZRAM_DEF_COMP_LZORLE=y
 # PCMCIA support
 #
 # end of PCMCIA support
+
+#
+# PSE-PD / PoE support
+#
+# end of PSE-PD / PoE support
 
 #
 # RTC Real-Time Clock Support
@@ -4307,6 +4322,11 @@ CONFIG_PACKAGE_kmod-video-videobuf2=y
 # CONFIG_PACKAGE_kmod-qmi_wwan_q is not set
 # CONFIG_PACKAGE_kmod-qmi_wwan_s is not set
 # end of WWAN Support
+
+#
+# Watchdog Timer Support
+#
+# end of Watchdog Timer Support
 
 #
 # Wireless Drivers
@@ -6319,7 +6339,7 @@ CONFIG_PACKAGE_liblzo=y
 # CONFIG_PACKAGE_libmagic is not set
 # CONFIG_PACKAGE_libmanette is not set
 # CONFIG_PACKAGE_libmaxminddb is not set
-# CONFIG_PACKAGE_libmbim is not set
+CONFIG_PACKAGE_libmbim=y
 # CONFIG_PACKAGE_libmd is not set
 # CONFIG_PACKAGE_libmicrohttpd-no-ssl is not set
 # CONFIG_PACKAGE_libmicrohttpd-ssl is not set
@@ -6638,45 +6658,45 @@ CONFIG_PACKAGE_luci-base=y
 #
 # Translations
 #
-# CONFIG_LUCI_LANG_ar is not set
+CONFIG_LUCI_LANG_ar=m
 # CONFIG_LUCI_LANG_bg is not set
 # CONFIG_LUCI_LANG_bn_BD is not set
 # CONFIG_LUCI_LANG_ca is not set
 # CONFIG_LUCI_LANG_cs is not set
 # CONFIG_LUCI_LANG_da is not set
-# CONFIG_LUCI_LANG_de is not set
+CONFIG_LUCI_LANG_de=m
 # CONFIG_LUCI_LANG_el is not set
-# CONFIG_LUCI_LANG_es is not set
+CONFIG_LUCI_LANG_es=m
 # CONFIG_LUCI_LANG_fa is not set
 # CONFIG_LUCI_LANG_fi is not set
 # CONFIG_LUCI_LANG_fil is not set
-# CONFIG_LUCI_LANG_fr is not set
+CONFIG_LUCI_LANG_fr=m
 # CONFIG_LUCI_LANG_ga is not set
 # CONFIG_LUCI_LANG_he is not set
 # CONFIG_LUCI_LANG_hi is not set
 # CONFIG_LUCI_LANG_hu is not set
-# CONFIG_LUCI_LANG_it is not set
-# CONFIG_LUCI_LANG_ja is not set
-# CONFIG_LUCI_LANG_ko is not set
+CONFIG_LUCI_LANG_it=m
+CONFIG_LUCI_LANG_ja=y
+CONFIG_LUCI_LANG_ko=m
 # CONFIG_LUCI_LANG_lt is not set
 # CONFIG_LUCI_LANG_mr is not set
 # CONFIG_LUCI_LANG_ms is not set
 # CONFIG_LUCI_LANG_nb_NO is not set
-# CONFIG_LUCI_LANG_nl is not set
+CONFIG_LUCI_LANG_nl=m
 # CONFIG_LUCI_LANG_pl is not set
 # CONFIG_LUCI_LANG_pt is not set
 # CONFIG_LUCI_LANG_pt_BR is not set
 # CONFIG_LUCI_LANG_ro is not set
-# CONFIG_LUCI_LANG_ru is not set
+CONFIG_LUCI_LANG_ru=m
 # CONFIG_LUCI_LANG_sk is not set
 # CONFIG_LUCI_LANG_sv is not set
 # CONFIG_LUCI_LANG_ta is not set
 # CONFIG_LUCI_LANG_tr is not set
-# CONFIG_LUCI_LANG_uk is not set
+CONFIG_LUCI_LANG_uk=m
 # CONFIG_LUCI_LANG_vi is not set
 # CONFIG_LUCI_LANG_yua is not set
 CONFIG_LUCI_LANG_zh_Hans=y
-# CONFIG_LUCI_LANG_zh_Hant is not set
+CONFIG_LUCI_LANG_zh_Hant=y
 # end of Translations
 
 CONFIG_PACKAGE_luci-compat=y
@@ -6805,27 +6825,6 @@ CONFIG_PACKAGE_luci-app-openvpn-server=m
 # CONFIG_PACKAGE_luci-app-p910nd is not set
 CONFIG_PACKAGE_luci-app-package-manager=y
 # CONFIG_PACKAGE_luci-app-pagekitec is not set
-CONFIG_PACKAGE_luci-app-passwall=m
-
-#
-# Configuration
-#
-CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Haproxy=y
-CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Hysteria=y
-CONFIG_PACKAGE_luci-app-passwall_INCLUDE_NaiveProxy=y
-CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Shadowsocks_Rust_Client=y
-CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Shadowsocks_Rust_Server=y
-# CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Shadow_TLS is not set
-CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Simple_Obfs=y
-CONFIG_PACKAGE_luci-app-passwall_INCLUDE_SingBox=y
-CONFIG_PACKAGE_luci-app-passwall_INCLUDE_tuic_client=y
-CONFIG_PACKAGE_luci-app-passwall_INCLUDE_V2ray_Geodata=y
-CONFIG_PACKAGE_luci-app-passwall_INCLUDE_V2ray_Geoview=y
-CONFIG_PACKAGE_luci-app-passwall_INCLUDE_V2ray_Plugin=y
-CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray=y
-CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray_Plugin=y
-# end of Configuration
-
 # CONFIG_PACKAGE_luci-app-pbr is not set
 # CONFIG_PACKAGE_luci-app-photondns is not set
 # CONFIG_PACKAGE_luci-app-pppoe-relay is not set
@@ -6901,11 +6900,14 @@ CONFIG_PACKAGE_luci-app-zerotier=m
 #
 # 4. Themes
 #
-# CONFIG_PACKAGE_luci-theme-argon is not set
+CONFIG_PACKAGE_luci-theme-argon=y
 CONFIG_PACKAGE_luci-theme-bootstrap=y
 # CONFIG_PACKAGE_luci-theme-design is not set
-# CONFIG_PACKAGE_luci-theme-material is not set
-# CONFIG_PACKAGE_luci-theme-openwrt is not set
+CONFIG_PACKAGE_luci-theme-fluent=y
+# CONFIG_PACKAGE_luci-theme-fluent-lite is not set
+CONFIG_PACKAGE_luci-theme-footstrap=y
+CONFIG_PACKAGE_luci-theme-material=y
+CONFIG_PACKAGE_luci-theme-openwrt=y
 # CONFIG_PACKAGE_luci-theme-openwrt-2020 is not set
 # end of 4. Themes
 
@@ -6965,1052 +6967,1067 @@ CONFIG_PACKAGE_luci-lib-uqr=y
 # end of 6. Libraries
 
 CONFIG_PACKAGE_default-settings=y
-# CONFIG_PACKAGE_luci-i18n-adblock-ar is not set
+CONFIG_PACKAGE_luci-i18n-adblock-ar=m
 # CONFIG_PACKAGE_luci-i18n-adblock-bg is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-bn is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-ca is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-cs is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-da is not set
-# CONFIG_PACKAGE_luci-i18n-adblock-de is not set
+CONFIG_PACKAGE_luci-i18n-adblock-de=m
 # CONFIG_PACKAGE_luci-i18n-adblock-el is not set
-# CONFIG_PACKAGE_luci-i18n-adblock-es is not set
+CONFIG_PACKAGE_luci-i18n-adblock-es=m
 # CONFIG_PACKAGE_luci-i18n-adblock-fa is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-fi is not set
-# CONFIG_PACKAGE_luci-i18n-adblock-fr is not set
+CONFIG_PACKAGE_luci-i18n-adblock-fr=m
 # CONFIG_PACKAGE_luci-i18n-adblock-ga is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-he is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-hi is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-hu is not set
-# CONFIG_PACKAGE_luci-i18n-adblock-it is not set
-# CONFIG_PACKAGE_luci-i18n-adblock-ja is not set
-# CONFIG_PACKAGE_luci-i18n-adblock-ko is not set
+CONFIG_PACKAGE_luci-i18n-adblock-it=m
+CONFIG_PACKAGE_luci-i18n-adblock-ja=m
+CONFIG_PACKAGE_luci-i18n-adblock-ko=m
 # CONFIG_PACKAGE_luci-i18n-adblock-lt is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-mr is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-ms is not set
-# CONFIG_PACKAGE_luci-i18n-adblock-nl is not set
+CONFIG_PACKAGE_luci-i18n-adblock-nl=m
 # CONFIG_PACKAGE_luci-i18n-adblock-no is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-pl is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-pt is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-ro is not set
-# CONFIG_PACKAGE_luci-i18n-adblock-ru is not set
+CONFIG_PACKAGE_luci-i18n-adblock-ru=m
 # CONFIG_PACKAGE_luci-i18n-adblock-sk is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-sv is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-ta is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-tr is not set
-# CONFIG_PACKAGE_luci-i18n-adblock-uk is not set
+CONFIG_PACKAGE_luci-i18n-adblock-uk=m
 # CONFIG_PACKAGE_luci-i18n-adblock-vi is not set
 # CONFIG_PACKAGE_luci-i18n-adblock-yua is not set
 CONFIG_PACKAGE_luci-i18n-adblock-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-adblock-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-advanced-reboot-ar is not set
+CONFIG_PACKAGE_luci-i18n-adblock-zh-tw=m
+CONFIG_PACKAGE_luci-i18n-advanced-reboot-ar=m
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-bg is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-bn is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-ca is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-cs is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-da is not set
-# CONFIG_PACKAGE_luci-i18n-advanced-reboot-de is not set
+CONFIG_PACKAGE_luci-i18n-advanced-reboot-de=m
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-el is not set
-# CONFIG_PACKAGE_luci-i18n-advanced-reboot-es is not set
+CONFIG_PACKAGE_luci-i18n-advanced-reboot-es=m
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-fa is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-fi is not set
-# CONFIG_PACKAGE_luci-i18n-advanced-reboot-fr is not set
+CONFIG_PACKAGE_luci-i18n-advanced-reboot-fr=m
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-ga is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-he is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-hi is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-hu is not set
-# CONFIG_PACKAGE_luci-i18n-advanced-reboot-it is not set
-# CONFIG_PACKAGE_luci-i18n-advanced-reboot-ja is not set
-# CONFIG_PACKAGE_luci-i18n-advanced-reboot-ko is not set
+CONFIG_PACKAGE_luci-i18n-advanced-reboot-it=m
+CONFIG_PACKAGE_luci-i18n-advanced-reboot-ja=y
+CONFIG_PACKAGE_luci-i18n-advanced-reboot-ko=m
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-lt is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-mr is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-ms is not set
-# CONFIG_PACKAGE_luci-i18n-advanced-reboot-nl is not set
+CONFIG_PACKAGE_luci-i18n-advanced-reboot-nl=m
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-no is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-pl is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-pt is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-ro is not set
-# CONFIG_PACKAGE_luci-i18n-advanced-reboot-ru is not set
+CONFIG_PACKAGE_luci-i18n-advanced-reboot-ru=m
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-sk is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-sv is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-ta is not set
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-tr is not set
-# CONFIG_PACKAGE_luci-i18n-advanced-reboot-uk is not set
+CONFIG_PACKAGE_luci-i18n-advanced-reboot-uk=m
 # CONFIG_PACKAGE_luci-i18n-advanced-reboot-vi is not set
 CONFIG_PACKAGE_luci-i18n-advanced-reboot-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-advanced-reboot-zh-tw is not set
+CONFIG_PACKAGE_luci-i18n-advanced-reboot-zh-tw=y
 CONFIG_PACKAGE_luci-i18n-airplay2-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-aria2-ar is not set
+CONFIG_PACKAGE_luci-i18n-aria2-ar=m
 # CONFIG_PACKAGE_luci-i18n-aria2-bg is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-bn is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-ca is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-cs is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-da is not set
-# CONFIG_PACKAGE_luci-i18n-aria2-de is not set
+CONFIG_PACKAGE_luci-i18n-aria2-de=m
 # CONFIG_PACKAGE_luci-i18n-aria2-el is not set
-# CONFIG_PACKAGE_luci-i18n-aria2-es is not set
+CONFIG_PACKAGE_luci-i18n-aria2-es=m
 # CONFIG_PACKAGE_luci-i18n-aria2-fa is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-fi is not set
-# CONFIG_PACKAGE_luci-i18n-aria2-fr is not set
+CONFIG_PACKAGE_luci-i18n-aria2-fr=m
 # CONFIG_PACKAGE_luci-i18n-aria2-ga is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-he is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-hi is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-hu is not set
-# CONFIG_PACKAGE_luci-i18n-aria2-it is not set
-# CONFIG_PACKAGE_luci-i18n-aria2-ja is not set
-# CONFIG_PACKAGE_luci-i18n-aria2-ko is not set
+CONFIG_PACKAGE_luci-i18n-aria2-it=m
+CONFIG_PACKAGE_luci-i18n-aria2-ja=y
+CONFIG_PACKAGE_luci-i18n-aria2-ko=m
 # CONFIG_PACKAGE_luci-i18n-aria2-lt is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-mr is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-ms is not set
-# CONFIG_PACKAGE_luci-i18n-aria2-nl is not set
+CONFIG_PACKAGE_luci-i18n-aria2-nl=m
 # CONFIG_PACKAGE_luci-i18n-aria2-no is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-pl is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-pt is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-ro is not set
-# CONFIG_PACKAGE_luci-i18n-aria2-ru is not set
+CONFIG_PACKAGE_luci-i18n-aria2-ru=m
 # CONFIG_PACKAGE_luci-i18n-aria2-sk is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-sv is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-ta is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-tr is not set
-# CONFIG_PACKAGE_luci-i18n-aria2-uk is not set
+CONFIG_PACKAGE_luci-i18n-aria2-uk=m
 # CONFIG_PACKAGE_luci-i18n-aria2-vi is not set
 # CONFIG_PACKAGE_luci-i18n-aria2-yua is not set
 CONFIG_PACKAGE_luci-i18n-aria2-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-aria2-zh-tw is not set
+CONFIG_PACKAGE_luci-i18n-aria2-zh-tw=y
 CONFIG_PACKAGE_luci-i18n-arpbind-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-autoreboot-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-base-ar is not set
+CONFIG_PACKAGE_luci-i18n-base-ar=m
 # CONFIG_PACKAGE_luci-i18n-base-bg is not set
 # CONFIG_PACKAGE_luci-i18n-base-bn is not set
 # CONFIG_PACKAGE_luci-i18n-base-ca is not set
 # CONFIG_PACKAGE_luci-i18n-base-cs is not set
 # CONFIG_PACKAGE_luci-i18n-base-da is not set
-# CONFIG_PACKAGE_luci-i18n-base-de is not set
+CONFIG_PACKAGE_luci-i18n-base-de=m
 # CONFIG_PACKAGE_luci-i18n-base-el is not set
-# CONFIG_PACKAGE_luci-i18n-base-es is not set
+CONFIG_PACKAGE_luci-i18n-base-es=m
 # CONFIG_PACKAGE_luci-i18n-base-fa is not set
 # CONFIG_PACKAGE_luci-i18n-base-fi is not set
 # CONFIG_PACKAGE_luci-i18n-base-fil is not set
-# CONFIG_PACKAGE_luci-i18n-base-fr is not set
+CONFIG_PACKAGE_luci-i18n-base-fr=m
 # CONFIG_PACKAGE_luci-i18n-base-ga is not set
 # CONFIG_PACKAGE_luci-i18n-base-he is not set
 # CONFIG_PACKAGE_luci-i18n-base-hi is not set
 # CONFIG_PACKAGE_luci-i18n-base-hu is not set
-# CONFIG_PACKAGE_luci-i18n-base-it is not set
-# CONFIG_PACKAGE_luci-i18n-base-ja is not set
-# CONFIG_PACKAGE_luci-i18n-base-ko is not set
+CONFIG_PACKAGE_luci-i18n-base-it=m
+CONFIG_PACKAGE_luci-i18n-base-ja=y
+CONFIG_PACKAGE_luci-i18n-base-ko=m
 # CONFIG_PACKAGE_luci-i18n-base-lt is not set
 # CONFIG_PACKAGE_luci-i18n-base-mr is not set
 # CONFIG_PACKAGE_luci-i18n-base-ms is not set
-# CONFIG_PACKAGE_luci-i18n-base-nl is not set
+CONFIG_PACKAGE_luci-i18n-base-nl=m
 # CONFIG_PACKAGE_luci-i18n-base-no is not set
 # CONFIG_PACKAGE_luci-i18n-base-pl is not set
 # CONFIG_PACKAGE_luci-i18n-base-pt is not set
 # CONFIG_PACKAGE_luci-i18n-base-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-base-ro is not set
-# CONFIG_PACKAGE_luci-i18n-base-ru is not set
+CONFIG_PACKAGE_luci-i18n-base-ru=m
 # CONFIG_PACKAGE_luci-i18n-base-sk is not set
 # CONFIG_PACKAGE_luci-i18n-base-sv is not set
 # CONFIG_PACKAGE_luci-i18n-base-ta is not set
 # CONFIG_PACKAGE_luci-i18n-base-tr is not set
-# CONFIG_PACKAGE_luci-i18n-base-uk is not set
+CONFIG_PACKAGE_luci-i18n-base-uk=m
 # CONFIG_PACKAGE_luci-i18n-base-vi is not set
 # CONFIG_PACKAGE_luci-i18n-base-yua is not set
 CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-base-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-ddns-ar is not set
+CONFIG_PACKAGE_luci-i18n-base-zh-tw=y
+CONFIG_PACKAGE_luci-i18n-ddns-ar=m
 # CONFIG_PACKAGE_luci-i18n-ddns-bg is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-bn is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-ca is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-cs is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-da is not set
-# CONFIG_PACKAGE_luci-i18n-ddns-de is not set
+CONFIG_PACKAGE_luci-i18n-ddns-de=m
 # CONFIG_PACKAGE_luci-i18n-ddns-el is not set
-# CONFIG_PACKAGE_luci-i18n-ddns-es is not set
+CONFIG_PACKAGE_luci-i18n-ddns-es=m
 # CONFIG_PACKAGE_luci-i18n-ddns-fa is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-fi is not set
-# CONFIG_PACKAGE_luci-i18n-ddns-fr is not set
+CONFIG_PACKAGE_luci-i18n-ddns-fr=m
 # CONFIG_PACKAGE_luci-i18n-ddns-ga is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-he is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-hi is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-hu is not set
-# CONFIG_PACKAGE_luci-i18n-ddns-it is not set
-# CONFIG_PACKAGE_luci-i18n-ddns-ja is not set
-# CONFIG_PACKAGE_luci-i18n-ddns-ko is not set
+CONFIG_PACKAGE_luci-i18n-ddns-it=m
+CONFIG_PACKAGE_luci-i18n-ddns-ja=y
+CONFIG_PACKAGE_luci-i18n-ddns-ko=m
 # CONFIG_PACKAGE_luci-i18n-ddns-lt is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-mr is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-ms is not set
-# CONFIG_PACKAGE_luci-i18n-ddns-nl is not set
+CONFIG_PACKAGE_luci-i18n-ddns-nl=m
 # CONFIG_PACKAGE_luci-i18n-ddns-no is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-pl is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-pt is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-ro is not set
-# CONFIG_PACKAGE_luci-i18n-ddns-ru is not set
+CONFIG_PACKAGE_luci-i18n-ddns-ru=m
 # CONFIG_PACKAGE_luci-i18n-ddns-sk is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-sv is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-ta is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-tr is not set
-# CONFIG_PACKAGE_luci-i18n-ddns-uk is not set
+CONFIG_PACKAGE_luci-i18n-ddns-uk=m
 # CONFIG_PACKAGE_luci-i18n-ddns-vi is not set
 # CONFIG_PACKAGE_luci-i18n-ddns-yua is not set
 CONFIG_PACKAGE_luci-i18n-ddns-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-ddns-zh-tw is not set
+CONFIG_PACKAGE_luci-i18n-ddns-zh-tw=y
 # CONFIG_PACKAGE_luci-i18n-diskman-pl is not set
 CONFIG_PACKAGE_luci-i18n-diskman-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-diskman-zh-tw is not set
+CONFIG_PACKAGE_luci-i18n-diskman-zh-tw=y
 CONFIG_PACKAGE_luci-i18n-docker-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-dockerman-ar is not set
+CONFIG_PACKAGE_luci-i18n-dockerman-ar=m
 # CONFIG_PACKAGE_luci-i18n-dockerman-bg is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-bn is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-ca is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-cs is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-da is not set
-# CONFIG_PACKAGE_luci-i18n-dockerman-de is not set
+CONFIG_PACKAGE_luci-i18n-dockerman-de=m
 # CONFIG_PACKAGE_luci-i18n-dockerman-el is not set
-# CONFIG_PACKAGE_luci-i18n-dockerman-es is not set
+CONFIG_PACKAGE_luci-i18n-dockerman-es=m
 # CONFIG_PACKAGE_luci-i18n-dockerman-fa is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-fi is not set
-# CONFIG_PACKAGE_luci-i18n-dockerman-fr is not set
+CONFIG_PACKAGE_luci-i18n-dockerman-fr=m
 # CONFIG_PACKAGE_luci-i18n-dockerman-ga is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-he is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-hi is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-hu is not set
-# CONFIG_PACKAGE_luci-i18n-dockerman-it is not set
-# CONFIG_PACKAGE_luci-i18n-dockerman-ja is not set
-# CONFIG_PACKAGE_luci-i18n-dockerman-ko is not set
+CONFIG_PACKAGE_luci-i18n-dockerman-it=m
+CONFIG_PACKAGE_luci-i18n-dockerman-ja=y
+CONFIG_PACKAGE_luci-i18n-dockerman-ko=m
 # CONFIG_PACKAGE_luci-i18n-dockerman-lt is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-mr is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-ms is not set
-# CONFIG_PACKAGE_luci-i18n-dockerman-nl is not set
+CONFIG_PACKAGE_luci-i18n-dockerman-nl=m
 # CONFIG_PACKAGE_luci-i18n-dockerman-no is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-pl is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-pt is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-ro is not set
-# CONFIG_PACKAGE_luci-i18n-dockerman-ru is not set
+CONFIG_PACKAGE_luci-i18n-dockerman-ru=m
 # CONFIG_PACKAGE_luci-i18n-dockerman-sk is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-sv is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-ta is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-tr is not set
-# CONFIG_PACKAGE_luci-i18n-dockerman-uk is not set
+CONFIG_PACKAGE_luci-i18n-dockerman-uk=m
 # CONFIG_PACKAGE_luci-i18n-dockerman-vi is not set
 # CONFIG_PACKAGE_luci-i18n-dockerman-yua is not set
 CONFIG_PACKAGE_luci-i18n-dockerman-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-dockerman-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-filebrowser-ar is not set
+CONFIG_PACKAGE_luci-i18n-dockerman-zh-tw=y
+CONFIG_PACKAGE_luci-i18n-filebrowser-ar=m
 # CONFIG_PACKAGE_luci-i18n-filebrowser-ca is not set
 # CONFIG_PACKAGE_luci-i18n-filebrowser-cs is not set
 # CONFIG_PACKAGE_luci-i18n-filebrowser-da is not set
-# CONFIG_PACKAGE_luci-i18n-filebrowser-de is not set
-# CONFIG_PACKAGE_luci-i18n-filebrowser-es is not set
+CONFIG_PACKAGE_luci-i18n-filebrowser-de=m
+CONFIG_PACKAGE_luci-i18n-filebrowser-es=m
 # CONFIG_PACKAGE_luci-i18n-filebrowser-fa is not set
 # CONFIG_PACKAGE_luci-i18n-filebrowser-fi is not set
-# CONFIG_PACKAGE_luci-i18n-filebrowser-fr is not set
+CONFIG_PACKAGE_luci-i18n-filebrowser-fr=m
 # CONFIG_PACKAGE_luci-i18n-filebrowser-ga is not set
 # CONFIG_PACKAGE_luci-i18n-filebrowser-hu is not set
-# CONFIG_PACKAGE_luci-i18n-filebrowser-it is not set
-# CONFIG_PACKAGE_luci-i18n-filebrowser-ja is not set
+CONFIG_PACKAGE_luci-i18n-filebrowser-it=m
+CONFIG_PACKAGE_luci-i18n-filebrowser-ja=y
 # CONFIG_PACKAGE_luci-i18n-filebrowser-lt is not set
-# CONFIG_PACKAGE_luci-i18n-filebrowser-nl is not set
+CONFIG_PACKAGE_luci-i18n-filebrowser-nl=m
 # CONFIG_PACKAGE_luci-i18n-filebrowser-pl is not set
 # CONFIG_PACKAGE_luci-i18n-filebrowser-pt is not set
 # CONFIG_PACKAGE_luci-i18n-filebrowser-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-filebrowser-ro is not set
-# CONFIG_PACKAGE_luci-i18n-filebrowser-ru is not set
+CONFIG_PACKAGE_luci-i18n-filebrowser-ru=m
 # CONFIG_PACKAGE_luci-i18n-filebrowser-sk is not set
 # CONFIG_PACKAGE_luci-i18n-filebrowser-sv is not set
 # CONFIG_PACKAGE_luci-i18n-filebrowser-ta is not set
 # CONFIG_PACKAGE_luci-i18n-filebrowser-tr is not set
-# CONFIG_PACKAGE_luci-i18n-filebrowser-uk is not set
+CONFIG_PACKAGE_luci-i18n-filebrowser-uk=m
 # CONFIG_PACKAGE_luci-i18n-filebrowser-vi is not set
 # CONFIG_PACKAGE_luci-i18n-filebrowser-yua is not set
 CONFIG_PACKAGE_luci-i18n-filebrowser-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-filebrowser-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-firewall-ar is not set
+CONFIG_PACKAGE_luci-i18n-filebrowser-zh-tw=y
+CONFIG_PACKAGE_luci-i18n-firewall-ar=m
 # CONFIG_PACKAGE_luci-i18n-firewall-bg is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-bn is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-ca is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-cs is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-da is not set
-# CONFIG_PACKAGE_luci-i18n-firewall-de is not set
+CONFIG_PACKAGE_luci-i18n-firewall-de=m
 # CONFIG_PACKAGE_luci-i18n-firewall-el is not set
-# CONFIG_PACKAGE_luci-i18n-firewall-es is not set
+CONFIG_PACKAGE_luci-i18n-firewall-es=m
 # CONFIG_PACKAGE_luci-i18n-firewall-fa is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-fi is not set
-# CONFIG_PACKAGE_luci-i18n-firewall-fr is not set
+CONFIG_PACKAGE_luci-i18n-firewall-fr=m
 # CONFIG_PACKAGE_luci-i18n-firewall-ga is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-he is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-hi is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-hu is not set
-# CONFIG_PACKAGE_luci-i18n-firewall-it is not set
-# CONFIG_PACKAGE_luci-i18n-firewall-ja is not set
-# CONFIG_PACKAGE_luci-i18n-firewall-ko is not set
+CONFIG_PACKAGE_luci-i18n-firewall-it=m
+CONFIG_PACKAGE_luci-i18n-firewall-ja=y
+CONFIG_PACKAGE_luci-i18n-firewall-ko=m
 # CONFIG_PACKAGE_luci-i18n-firewall-lt is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-mr is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-ms is not set
-# CONFIG_PACKAGE_luci-i18n-firewall-nl is not set
+CONFIG_PACKAGE_luci-i18n-firewall-nl=m
 # CONFIG_PACKAGE_luci-i18n-firewall-no is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-pl is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-pt is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-ro is not set
-# CONFIG_PACKAGE_luci-i18n-firewall-ru is not set
+CONFIG_PACKAGE_luci-i18n-firewall-ru=m
 # CONFIG_PACKAGE_luci-i18n-firewall-sk is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-sv is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-ta is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-tr is not set
-# CONFIG_PACKAGE_luci-i18n-firewall-uk is not set
+CONFIG_PACKAGE_luci-i18n-firewall-uk=m
 # CONFIG_PACKAGE_luci-i18n-firewall-vi is not set
 # CONFIG_PACKAGE_luci-i18n-firewall-yua is not set
 CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-firewall-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-frpc-ar is not set
+CONFIG_PACKAGE_luci-i18n-firewall-zh-tw=y
+CONFIG_PACKAGE_luci-i18n-fluent-de=m
+CONFIG_PACKAGE_luci-i18n-fluent-es=m
+# CONFIG_PACKAGE_luci-i18n-fluent-fa is not set
+CONFIG_PACKAGE_luci-i18n-fluent-fr=m
+CONFIG_PACKAGE_luci-i18n-fluent-it=m
+CONFIG_PACKAGE_luci-i18n-fluent-ja=y
+CONFIG_PACKAGE_luci-i18n-fluent-ko=m
+# CONFIG_PACKAGE_luci-i18n-fluent-pl is not set
+CONFIG_PACKAGE_luci-i18n-fluent-ru=m
+# CONFIG_PACKAGE_luci-i18n-fluent-tr is not set
+CONFIG_PACKAGE_luci-i18n-fluent-uk=m
+# CONFIG_PACKAGE_luci-i18n-fluent-vi is not set
+CONFIG_PACKAGE_luci-i18n-fluent-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-fluent-zh-tw=y
+CONFIG_PACKAGE_luci-i18n-footstrap-es=m
+CONFIG_PACKAGE_luci-i18n-footstrap-ru=m
+CONFIG_PACKAGE_luci-i18n-frpc-ar=m
 # CONFIG_PACKAGE_luci-i18n-frpc-bg is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-bn is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-ca is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-cs is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-da is not set
-# CONFIG_PACKAGE_luci-i18n-frpc-de is not set
+CONFIG_PACKAGE_luci-i18n-frpc-de=m
 # CONFIG_PACKAGE_luci-i18n-frpc-el is not set
-# CONFIG_PACKAGE_luci-i18n-frpc-es is not set
+CONFIG_PACKAGE_luci-i18n-frpc-es=m
 # CONFIG_PACKAGE_luci-i18n-frpc-fi is not set
-# CONFIG_PACKAGE_luci-i18n-frpc-fr is not set
+CONFIG_PACKAGE_luci-i18n-frpc-fr=m
 # CONFIG_PACKAGE_luci-i18n-frpc-ga is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-he is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-hi is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-hu is not set
-# CONFIG_PACKAGE_luci-i18n-frpc-it is not set
-# CONFIG_PACKAGE_luci-i18n-frpc-ja is not set
-# CONFIG_PACKAGE_luci-i18n-frpc-ko is not set
+CONFIG_PACKAGE_luci-i18n-frpc-it=m
+CONFIG_PACKAGE_luci-i18n-frpc-ja=y
+CONFIG_PACKAGE_luci-i18n-frpc-ko=m
 # CONFIG_PACKAGE_luci-i18n-frpc-lt is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-mr is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-ms is not set
-# CONFIG_PACKAGE_luci-i18n-frpc-nl is not set
+CONFIG_PACKAGE_luci-i18n-frpc-nl=m
 # CONFIG_PACKAGE_luci-i18n-frpc-no is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-pl is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-pt is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-ro is not set
-# CONFIG_PACKAGE_luci-i18n-frpc-ru is not set
+CONFIG_PACKAGE_luci-i18n-frpc-ru=m
 # CONFIG_PACKAGE_luci-i18n-frpc-sk is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-sv is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-ta is not set
 # CONFIG_PACKAGE_luci-i18n-frpc-tr is not set
-# CONFIG_PACKAGE_luci-i18n-frpc-uk is not set
+CONFIG_PACKAGE_luci-i18n-frpc-uk=m
 # CONFIG_PACKAGE_luci-i18n-frpc-vi is not set
 CONFIG_PACKAGE_luci-i18n-frpc-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-frpc-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-frps-ar is not set
+CONFIG_PACKAGE_luci-i18n-frpc-zh-tw=y
+CONFIG_PACKAGE_luci-i18n-frps-ar=m
 # CONFIG_PACKAGE_luci-i18n-frps-bg is not set
 # CONFIG_PACKAGE_luci-i18n-frps-bn is not set
 # CONFIG_PACKAGE_luci-i18n-frps-ca is not set
 # CONFIG_PACKAGE_luci-i18n-frps-cs is not set
 # CONFIG_PACKAGE_luci-i18n-frps-da is not set
-# CONFIG_PACKAGE_luci-i18n-frps-de is not set
+CONFIG_PACKAGE_luci-i18n-frps-de=m
 # CONFIG_PACKAGE_luci-i18n-frps-el is not set
-# CONFIG_PACKAGE_luci-i18n-frps-es is not set
+CONFIG_PACKAGE_luci-i18n-frps-es=m
 # CONFIG_PACKAGE_luci-i18n-frps-fa is not set
 # CONFIG_PACKAGE_luci-i18n-frps-fi is not set
-# CONFIG_PACKAGE_luci-i18n-frps-fr is not set
+CONFIG_PACKAGE_luci-i18n-frps-fr=m
 # CONFIG_PACKAGE_luci-i18n-frps-ga is not set
 # CONFIG_PACKAGE_luci-i18n-frps-he is not set
 # CONFIG_PACKAGE_luci-i18n-frps-hi is not set
 # CONFIG_PACKAGE_luci-i18n-frps-hu is not set
-# CONFIG_PACKAGE_luci-i18n-frps-it is not set
-# CONFIG_PACKAGE_luci-i18n-frps-ja is not set
-# CONFIG_PACKAGE_luci-i18n-frps-ko is not set
+CONFIG_PACKAGE_luci-i18n-frps-it=m
+CONFIG_PACKAGE_luci-i18n-frps-ja=y
+CONFIG_PACKAGE_luci-i18n-frps-ko=m
 # CONFIG_PACKAGE_luci-i18n-frps-lt is not set
 # CONFIG_PACKAGE_luci-i18n-frps-mr is not set
 # CONFIG_PACKAGE_luci-i18n-frps-ms is not set
-# CONFIG_PACKAGE_luci-i18n-frps-nl is not set
+CONFIG_PACKAGE_luci-i18n-frps-nl=m
 # CONFIG_PACKAGE_luci-i18n-frps-no is not set
 # CONFIG_PACKAGE_luci-i18n-frps-pl is not set
 # CONFIG_PACKAGE_luci-i18n-frps-pt is not set
 # CONFIG_PACKAGE_luci-i18n-frps-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-frps-ro is not set
-# CONFIG_PACKAGE_luci-i18n-frps-ru is not set
+CONFIG_PACKAGE_luci-i18n-frps-ru=m
 # CONFIG_PACKAGE_luci-i18n-frps-sk is not set
 # CONFIG_PACKAGE_luci-i18n-frps-sv is not set
 # CONFIG_PACKAGE_luci-i18n-frps-ta is not set
 # CONFIG_PACKAGE_luci-i18n-frps-tr is not set
-# CONFIG_PACKAGE_luci-i18n-frps-uk is not set
+CONFIG_PACKAGE_luci-i18n-frps-uk=m
 # CONFIG_PACKAGE_luci-i18n-frps-vi is not set
 CONFIG_PACKAGE_luci-i18n-frps-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-frps-zh-tw is not set
+CONFIG_PACKAGE_luci-i18n-frps-zh-tw=y
 CONFIG_PACKAGE_luci-i18n-homeproxy-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-https-dns-proxy-ar is not set
+CONFIG_PACKAGE_luci-i18n-https-dns-proxy-ar=m
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-bg is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-bn is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-ca is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-cs is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-da is not set
-# CONFIG_PACKAGE_luci-i18n-https-dns-proxy-de is not set
+CONFIG_PACKAGE_luci-i18n-https-dns-proxy-de=m
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-el is not set
-# CONFIG_PACKAGE_luci-i18n-https-dns-proxy-es is not set
+CONFIG_PACKAGE_luci-i18n-https-dns-proxy-es=m
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-fi is not set
-# CONFIG_PACKAGE_luci-i18n-https-dns-proxy-fr is not set
+CONFIG_PACKAGE_luci-i18n-https-dns-proxy-fr=m
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-ga is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-he is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-hi is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-hu is not set
-# CONFIG_PACKAGE_luci-i18n-https-dns-proxy-it is not set
-# CONFIG_PACKAGE_luci-i18n-https-dns-proxy-ja is not set
-# CONFIG_PACKAGE_luci-i18n-https-dns-proxy-ko is not set
+CONFIG_PACKAGE_luci-i18n-https-dns-proxy-it=m
+CONFIG_PACKAGE_luci-i18n-https-dns-proxy-ja=m
+CONFIG_PACKAGE_luci-i18n-https-dns-proxy-ko=m
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-lt is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-mr is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-ms is not set
-# CONFIG_PACKAGE_luci-i18n-https-dns-proxy-nl is not set
+CONFIG_PACKAGE_luci-i18n-https-dns-proxy-nl=m
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-no is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-pl is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-pt is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-ro is not set
-# CONFIG_PACKAGE_luci-i18n-https-dns-proxy-ru is not set
+CONFIG_PACKAGE_luci-i18n-https-dns-proxy-ru=m
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-sk is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-sv is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-ta is not set
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-tr is not set
-# CONFIG_PACKAGE_luci-i18n-https-dns-proxy-uk is not set
+CONFIG_PACKAGE_luci-i18n-https-dns-proxy-uk=m
 # CONFIG_PACKAGE_luci-i18n-https-dns-proxy-vi is not set
 CONFIG_PACKAGE_luci-i18n-https-dns-proxy-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-https-dns-proxy-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-lxc-ar is not set
+CONFIG_PACKAGE_luci-i18n-https-dns-proxy-zh-tw=m
+CONFIG_PACKAGE_luci-i18n-lxc-ar=m
 # CONFIG_PACKAGE_luci-i18n-lxc-bg is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-bn is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-ca is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-cs is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-da is not set
-# CONFIG_PACKAGE_luci-i18n-lxc-de is not set
+CONFIG_PACKAGE_luci-i18n-lxc-de=m
 # CONFIG_PACKAGE_luci-i18n-lxc-el is not set
-# CONFIG_PACKAGE_luci-i18n-lxc-es is not set
+CONFIG_PACKAGE_luci-i18n-lxc-es=m
 # CONFIG_PACKAGE_luci-i18n-lxc-fa is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-fi is not set
-# CONFIG_PACKAGE_luci-i18n-lxc-fr is not set
+CONFIG_PACKAGE_luci-i18n-lxc-fr=m
 # CONFIG_PACKAGE_luci-i18n-lxc-ga is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-he is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-hi is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-hu is not set
-# CONFIG_PACKAGE_luci-i18n-lxc-it is not set
-# CONFIG_PACKAGE_luci-i18n-lxc-ja is not set
-# CONFIG_PACKAGE_luci-i18n-lxc-ko is not set
+CONFIG_PACKAGE_luci-i18n-lxc-it=m
+CONFIG_PACKAGE_luci-i18n-lxc-ja=m
+CONFIG_PACKAGE_luci-i18n-lxc-ko=m
 # CONFIG_PACKAGE_luci-i18n-lxc-lt is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-mr is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-ms is not set
-# CONFIG_PACKAGE_luci-i18n-lxc-nl is not set
+CONFIG_PACKAGE_luci-i18n-lxc-nl=m
 # CONFIG_PACKAGE_luci-i18n-lxc-no is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-pl is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-pt is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-ro is not set
-# CONFIG_PACKAGE_luci-i18n-lxc-ru is not set
+CONFIG_PACKAGE_luci-i18n-lxc-ru=m
 # CONFIG_PACKAGE_luci-i18n-lxc-sk is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-sv is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-ta is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-tr is not set
-# CONFIG_PACKAGE_luci-i18n-lxc-uk is not set
+CONFIG_PACKAGE_luci-i18n-lxc-uk=m
 # CONFIG_PACKAGE_luci-i18n-lxc-vi is not set
 # CONFIG_PACKAGE_luci-i18n-lxc-yua is not set
 CONFIG_PACKAGE_luci-i18n-lxc-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-lxc-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-mjpg-streamer-ar is not set
+CONFIG_PACKAGE_luci-i18n-lxc-zh-tw=m
+CONFIG_PACKAGE_luci-i18n-mjpg-streamer-ar=m
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-bg is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-bn is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-ca is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-cs is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-da is not set
-# CONFIG_PACKAGE_luci-i18n-mjpg-streamer-de is not set
+CONFIG_PACKAGE_luci-i18n-mjpg-streamer-de=m
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-el is not set
-# CONFIG_PACKAGE_luci-i18n-mjpg-streamer-es is not set
+CONFIG_PACKAGE_luci-i18n-mjpg-streamer-es=m
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-fi is not set
-# CONFIG_PACKAGE_luci-i18n-mjpg-streamer-fr is not set
+CONFIG_PACKAGE_luci-i18n-mjpg-streamer-fr=m
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-ga is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-he is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-hi is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-hu is not set
-# CONFIG_PACKAGE_luci-i18n-mjpg-streamer-it is not set
-# CONFIG_PACKAGE_luci-i18n-mjpg-streamer-ja is not set
-# CONFIG_PACKAGE_luci-i18n-mjpg-streamer-ko is not set
+CONFIG_PACKAGE_luci-i18n-mjpg-streamer-it=m
+CONFIG_PACKAGE_luci-i18n-mjpg-streamer-ja=m
+CONFIG_PACKAGE_luci-i18n-mjpg-streamer-ko=m
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-lt is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-mr is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-ms is not set
-# CONFIG_PACKAGE_luci-i18n-mjpg-streamer-nl is not set
+CONFIG_PACKAGE_luci-i18n-mjpg-streamer-nl=m
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-no is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-pl is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-pt is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-ro is not set
-# CONFIG_PACKAGE_luci-i18n-mjpg-streamer-ru is not set
+CONFIG_PACKAGE_luci-i18n-mjpg-streamer-ru=m
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-sk is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-sv is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-ta is not set
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-tr is not set
-# CONFIG_PACKAGE_luci-i18n-mjpg-streamer-uk is not set
+CONFIG_PACKAGE_luci-i18n-mjpg-streamer-uk=m
 # CONFIG_PACKAGE_luci-i18n-mjpg-streamer-vi is not set
 CONFIG_PACKAGE_luci-i18n-mjpg-streamer-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-mjpg-streamer-zh-tw is not set
+CONFIG_PACKAGE_luci-i18n-mjpg-streamer-zh-tw=m
 CONFIG_PACKAGE_luci-i18n-mosdns-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-mwan3-ar is not set
+CONFIG_PACKAGE_luci-i18n-mwan3-ar=m
 # CONFIG_PACKAGE_luci-i18n-mwan3-bg is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-bn is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-ca is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-cs is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-da is not set
-# CONFIG_PACKAGE_luci-i18n-mwan3-de is not set
+CONFIG_PACKAGE_luci-i18n-mwan3-de=m
 # CONFIG_PACKAGE_luci-i18n-mwan3-el is not set
-# CONFIG_PACKAGE_luci-i18n-mwan3-es is not set
+CONFIG_PACKAGE_luci-i18n-mwan3-es=m
 # CONFIG_PACKAGE_luci-i18n-mwan3-fa is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-fi is not set
-# CONFIG_PACKAGE_luci-i18n-mwan3-fr is not set
+CONFIG_PACKAGE_luci-i18n-mwan3-fr=m
 # CONFIG_PACKAGE_luci-i18n-mwan3-ga is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-he is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-hi is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-hu is not set
-# CONFIG_PACKAGE_luci-i18n-mwan3-it is not set
-# CONFIG_PACKAGE_luci-i18n-mwan3-ja is not set
-# CONFIG_PACKAGE_luci-i18n-mwan3-ko is not set
+CONFIG_PACKAGE_luci-i18n-mwan3-it=m
+CONFIG_PACKAGE_luci-i18n-mwan3-ja=y
+CONFIG_PACKAGE_luci-i18n-mwan3-ko=m
 # CONFIG_PACKAGE_luci-i18n-mwan3-lt is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-mr is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-ms is not set
-# CONFIG_PACKAGE_luci-i18n-mwan3-nl is not set
+CONFIG_PACKAGE_luci-i18n-mwan3-nl=m
 # CONFIG_PACKAGE_luci-i18n-mwan3-no is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-pl is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-pt is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-ro is not set
-# CONFIG_PACKAGE_luci-i18n-mwan3-ru is not set
+CONFIG_PACKAGE_luci-i18n-mwan3-ru=m
 # CONFIG_PACKAGE_luci-i18n-mwan3-sk is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-sv is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-ta is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-tr is not set
-# CONFIG_PACKAGE_luci-i18n-mwan3-uk is not set
+CONFIG_PACKAGE_luci-i18n-mwan3-uk=m
 # CONFIG_PACKAGE_luci-i18n-mwan3-vi is not set
 # CONFIG_PACKAGE_luci-i18n-mwan3-yua is not set
 CONFIG_PACKAGE_luci-i18n-mwan3-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-mwan3-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-nlbwmon-ar is not set
+CONFIG_PACKAGE_luci-i18n-mwan3-zh-tw=y
+CONFIG_PACKAGE_luci-i18n-nlbwmon-ar=m
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-bg is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-bn is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-ca is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-cs is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-da is not set
-# CONFIG_PACKAGE_luci-i18n-nlbwmon-de is not set
+CONFIG_PACKAGE_luci-i18n-nlbwmon-de=m
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-el is not set
-# CONFIG_PACKAGE_luci-i18n-nlbwmon-es is not set
+CONFIG_PACKAGE_luci-i18n-nlbwmon-es=m
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-fi is not set
-# CONFIG_PACKAGE_luci-i18n-nlbwmon-fr is not set
+CONFIG_PACKAGE_luci-i18n-nlbwmon-fr=m
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-ga is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-he is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-hi is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-hu is not set
-# CONFIG_PACKAGE_luci-i18n-nlbwmon-it is not set
-# CONFIG_PACKAGE_luci-i18n-nlbwmon-ja is not set
-# CONFIG_PACKAGE_luci-i18n-nlbwmon-ko is not set
+CONFIG_PACKAGE_luci-i18n-nlbwmon-it=m
+CONFIG_PACKAGE_luci-i18n-nlbwmon-ja=y
+CONFIG_PACKAGE_luci-i18n-nlbwmon-ko=m
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-lt is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-mr is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-ms is not set
-# CONFIG_PACKAGE_luci-i18n-nlbwmon-nl is not set
+CONFIG_PACKAGE_luci-i18n-nlbwmon-nl=m
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-no is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-pl is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-pt is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-ro is not set
-# CONFIG_PACKAGE_luci-i18n-nlbwmon-ru is not set
+CONFIG_PACKAGE_luci-i18n-nlbwmon-ru=m
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-sk is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-sv is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-ta is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-tr is not set
-# CONFIG_PACKAGE_luci-i18n-nlbwmon-uk is not set
+CONFIG_PACKAGE_luci-i18n-nlbwmon-uk=m
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-vi is not set
 # CONFIG_PACKAGE_luci-i18n-nlbwmon-yua is not set
 CONFIG_PACKAGE_luci-i18n-nlbwmon-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-nlbwmon-zh-tw is not set
+CONFIG_PACKAGE_luci-i18n-nlbwmon-zh-tw=y
 CONFIG_PACKAGE_luci-i18n-oaf-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-openlist-ar is not set
+CONFIG_PACKAGE_luci-i18n-openlist-ar=m
 # CONFIG_PACKAGE_luci-i18n-openlist-bg is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-bn is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-ca is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-cs is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-da is not set
-# CONFIG_PACKAGE_luci-i18n-openlist-de is not set
+CONFIG_PACKAGE_luci-i18n-openlist-de=m
 # CONFIG_PACKAGE_luci-i18n-openlist-el is not set
-# CONFIG_PACKAGE_luci-i18n-openlist-es is not set
+CONFIG_PACKAGE_luci-i18n-openlist-es=m
 # CONFIG_PACKAGE_luci-i18n-openlist-fa is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-fi is not set
-# CONFIG_PACKAGE_luci-i18n-openlist-fr is not set
+CONFIG_PACKAGE_luci-i18n-openlist-fr=m
 # CONFIG_PACKAGE_luci-i18n-openlist-ga is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-he is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-hi is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-hu is not set
-# CONFIG_PACKAGE_luci-i18n-openlist-it is not set
-# CONFIG_PACKAGE_luci-i18n-openlist-ja is not set
-# CONFIG_PACKAGE_luci-i18n-openlist-ko is not set
+CONFIG_PACKAGE_luci-i18n-openlist-it=m
+CONFIG_PACKAGE_luci-i18n-openlist-ja=m
+CONFIG_PACKAGE_luci-i18n-openlist-ko=m
 # CONFIG_PACKAGE_luci-i18n-openlist-lt is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-mr is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-ms is not set
-# CONFIG_PACKAGE_luci-i18n-openlist-nl is not set
+CONFIG_PACKAGE_luci-i18n-openlist-nl=m
 # CONFIG_PACKAGE_luci-i18n-openlist-no is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-pl is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-pt is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-ro is not set
-# CONFIG_PACKAGE_luci-i18n-openlist-ru is not set
+CONFIG_PACKAGE_luci-i18n-openlist-ru=m
 # CONFIG_PACKAGE_luci-i18n-openlist-sk is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-sv is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-ta is not set
 # CONFIG_PACKAGE_luci-i18n-openlist-tr is not set
-# CONFIG_PACKAGE_luci-i18n-openlist-uk is not set
+CONFIG_PACKAGE_luci-i18n-openlist-uk=m
 # CONFIG_PACKAGE_luci-i18n-openlist-vi is not set
 CONFIG_PACKAGE_luci-i18n-openlist-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-openlist-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-openvpn-ar is not set
+CONFIG_PACKAGE_luci-i18n-openlist-zh-tw=m
+CONFIG_PACKAGE_luci-i18n-openvpn-ar=m
 # CONFIG_PACKAGE_luci-i18n-openvpn-bg is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-bn is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-ca is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-cs is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-da is not set
-# CONFIG_PACKAGE_luci-i18n-openvpn-de is not set
+CONFIG_PACKAGE_luci-i18n-openvpn-de=m
 # CONFIG_PACKAGE_luci-i18n-openvpn-el is not set
-# CONFIG_PACKAGE_luci-i18n-openvpn-es is not set
+CONFIG_PACKAGE_luci-i18n-openvpn-es=m
 # CONFIG_PACKAGE_luci-i18n-openvpn-fa is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-fi is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-fil is not set
-# CONFIG_PACKAGE_luci-i18n-openvpn-fr is not set
+CONFIG_PACKAGE_luci-i18n-openvpn-fr=m
 # CONFIG_PACKAGE_luci-i18n-openvpn-ga is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-he is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-hi is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-hu is not set
-# CONFIG_PACKAGE_luci-i18n-openvpn-it is not set
-# CONFIG_PACKAGE_luci-i18n-openvpn-ja is not set
-# CONFIG_PACKAGE_luci-i18n-openvpn-ko is not set
+CONFIG_PACKAGE_luci-i18n-openvpn-it=m
+CONFIG_PACKAGE_luci-i18n-openvpn-ja=m
+CONFIG_PACKAGE_luci-i18n-openvpn-ko=m
 # CONFIG_PACKAGE_luci-i18n-openvpn-lt is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-mr is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-ms is not set
-# CONFIG_PACKAGE_luci-i18n-openvpn-nl is not set
+CONFIG_PACKAGE_luci-i18n-openvpn-nl=m
 # CONFIG_PACKAGE_luci-i18n-openvpn-no is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-pl is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-pt is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-ro is not set
-# CONFIG_PACKAGE_luci-i18n-openvpn-ru is not set
+CONFIG_PACKAGE_luci-i18n-openvpn-ru=m
 CONFIG_PACKAGE_luci-i18n-openvpn-server-zh-cn=m
 # CONFIG_PACKAGE_luci-i18n-openvpn-sk is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-sv is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-ta is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-tr is not set
-# CONFIG_PACKAGE_luci-i18n-openvpn-uk is not set
+CONFIG_PACKAGE_luci-i18n-openvpn-uk=m
 # CONFIG_PACKAGE_luci-i18n-openvpn-vi is not set
 # CONFIG_PACKAGE_luci-i18n-openvpn-yua is not set
 CONFIG_PACKAGE_luci-i18n-openvpn-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-openvpn-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-package-manager-ar is not set
+CONFIG_PACKAGE_luci-i18n-openvpn-zh-tw=m
+CONFIG_PACKAGE_luci-i18n-package-manager-ar=m
 # CONFIG_PACKAGE_luci-i18n-package-manager-bg is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-bn is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-ca is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-cs is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-da is not set
-# CONFIG_PACKAGE_luci-i18n-package-manager-de is not set
+CONFIG_PACKAGE_luci-i18n-package-manager-de=m
 # CONFIG_PACKAGE_luci-i18n-package-manager-el is not set
-# CONFIG_PACKAGE_luci-i18n-package-manager-es is not set
+CONFIG_PACKAGE_luci-i18n-package-manager-es=m
 # CONFIG_PACKAGE_luci-i18n-package-manager-fa is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-fi is not set
-# CONFIG_PACKAGE_luci-i18n-package-manager-fr is not set
+CONFIG_PACKAGE_luci-i18n-package-manager-fr=m
 # CONFIG_PACKAGE_luci-i18n-package-manager-ga is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-he is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-hi is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-hu is not set
-# CONFIG_PACKAGE_luci-i18n-package-manager-it is not set
-# CONFIG_PACKAGE_luci-i18n-package-manager-ja is not set
-# CONFIG_PACKAGE_luci-i18n-package-manager-ko is not set
+CONFIG_PACKAGE_luci-i18n-package-manager-it=m
+CONFIG_PACKAGE_luci-i18n-package-manager-ja=y
+CONFIG_PACKAGE_luci-i18n-package-manager-ko=m
 # CONFIG_PACKAGE_luci-i18n-package-manager-lt is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-mr is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-ms is not set
-# CONFIG_PACKAGE_luci-i18n-package-manager-nl is not set
+CONFIG_PACKAGE_luci-i18n-package-manager-nl=m
 # CONFIG_PACKAGE_luci-i18n-package-manager-no is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-pl is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-pt is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-ro is not set
-# CONFIG_PACKAGE_luci-i18n-package-manager-ru is not set
+CONFIG_PACKAGE_luci-i18n-package-manager-ru=m
 # CONFIG_PACKAGE_luci-i18n-package-manager-sk is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-sv is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-ta is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-tr is not set
-# CONFIG_PACKAGE_luci-i18n-package-manager-uk is not set
+CONFIG_PACKAGE_luci-i18n-package-manager-uk=m
 # CONFIG_PACKAGE_luci-i18n-package-manager-vi is not set
 # CONFIG_PACKAGE_luci-i18n-package-manager-yua is not set
 CONFIG_PACKAGE_luci-i18n-package-manager-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-package-manager-zh-tw is not set
-CONFIG_PACKAGE_luci-i18n-passwall-zh-cn=m
+CONFIG_PACKAGE_luci-i18n-package-manager-zh-tw=y
 # CONFIG_PACKAGE_luci-i18n-privoxy-bn is not set
 # CONFIG_PACKAGE_luci-i18n-privoxy-cs is not set
-# CONFIG_PACKAGE_luci-i18n-privoxy-de is not set
-# CONFIG_PACKAGE_luci-i18n-privoxy-es is not set
-# CONFIG_PACKAGE_luci-i18n-privoxy-fr is not set
+CONFIG_PACKAGE_luci-i18n-privoxy-de=m
+CONFIG_PACKAGE_luci-i18n-privoxy-es=m
+CONFIG_PACKAGE_luci-i18n-privoxy-fr=m
 # CONFIG_PACKAGE_luci-i18n-privoxy-ga is not set
 # CONFIG_PACKAGE_luci-i18n-privoxy-hi is not set
 # CONFIG_PACKAGE_luci-i18n-privoxy-hu is not set
-# CONFIG_PACKAGE_luci-i18n-privoxy-it is not set
-# CONFIG_PACKAGE_luci-i18n-privoxy-ja is not set
+CONFIG_PACKAGE_luci-i18n-privoxy-it=m
+CONFIG_PACKAGE_luci-i18n-privoxy-ja=m
 # CONFIG_PACKAGE_luci-i18n-privoxy-lt is not set
-# CONFIG_PACKAGE_luci-i18n-privoxy-nl is not set
+CONFIG_PACKAGE_luci-i18n-privoxy-nl=m
 # CONFIG_PACKAGE_luci-i18n-privoxy-pl is not set
 # CONFIG_PACKAGE_luci-i18n-privoxy-pt is not set
 # CONFIG_PACKAGE_luci-i18n-privoxy-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-privoxy-ro is not set
-# CONFIG_PACKAGE_luci-i18n-privoxy-ru is not set
+CONFIG_PACKAGE_luci-i18n-privoxy-ru=m
 # CONFIG_PACKAGE_luci-i18n-privoxy-sv is not set
 # CONFIG_PACKAGE_luci-i18n-privoxy-ta is not set
 # CONFIG_PACKAGE_luci-i18n-privoxy-tr is not set
-# CONFIG_PACKAGE_luci-i18n-privoxy-uk is not set
+CONFIG_PACKAGE_luci-i18n-privoxy-uk=m
 # CONFIG_PACKAGE_luci-i18n-privoxy-vi is not set
 CONFIG_PACKAGE_luci-i18n-privoxy-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-privoxy-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-samba4-ar is not set
+CONFIG_PACKAGE_luci-i18n-privoxy-zh-tw=m
+CONFIG_PACKAGE_luci-i18n-samba4-ar=m
 # CONFIG_PACKAGE_luci-i18n-samba4-bg is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-bn is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-ca is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-cs is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-da is not set
-# CONFIG_PACKAGE_luci-i18n-samba4-de is not set
+CONFIG_PACKAGE_luci-i18n-samba4-de=m
 # CONFIG_PACKAGE_luci-i18n-samba4-el is not set
-# CONFIG_PACKAGE_luci-i18n-samba4-es is not set
+CONFIG_PACKAGE_luci-i18n-samba4-es=m
 # CONFIG_PACKAGE_luci-i18n-samba4-fa is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-fi is not set
-# CONFIG_PACKAGE_luci-i18n-samba4-fr is not set
+CONFIG_PACKAGE_luci-i18n-samba4-fr=m
 # CONFIG_PACKAGE_luci-i18n-samba4-ga is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-he is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-hi is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-hu is not set
-# CONFIG_PACKAGE_luci-i18n-samba4-it is not set
-# CONFIG_PACKAGE_luci-i18n-samba4-ja is not set
-# CONFIG_PACKAGE_luci-i18n-samba4-ko is not set
+CONFIG_PACKAGE_luci-i18n-samba4-it=m
+CONFIG_PACKAGE_luci-i18n-samba4-ja=y
+CONFIG_PACKAGE_luci-i18n-samba4-ko=m
 # CONFIG_PACKAGE_luci-i18n-samba4-lt is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-mr is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-ms is not set
-# CONFIG_PACKAGE_luci-i18n-samba4-nl is not set
+CONFIG_PACKAGE_luci-i18n-samba4-nl=m
 # CONFIG_PACKAGE_luci-i18n-samba4-no is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-pl is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-pt is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-ro is not set
-# CONFIG_PACKAGE_luci-i18n-samba4-ru is not set
+CONFIG_PACKAGE_luci-i18n-samba4-ru=m
 # CONFIG_PACKAGE_luci-i18n-samba4-sk is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-sv is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-ta is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-tr is not set
-# CONFIG_PACKAGE_luci-i18n-samba4-uk is not set
+CONFIG_PACKAGE_luci-i18n-samba4-uk=m
 # CONFIG_PACKAGE_luci-i18n-samba4-vi is not set
 # CONFIG_PACKAGE_luci-i18n-samba4-yua is not set
 CONFIG_PACKAGE_luci-i18n-samba4-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-samba4-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-squid-ar is not set
+CONFIG_PACKAGE_luci-i18n-samba4-zh-tw=y
+CONFIG_PACKAGE_luci-i18n-squid-ar=m
 # CONFIG_PACKAGE_luci-i18n-squid-bg is not set
 # CONFIG_PACKAGE_luci-i18n-squid-bn is not set
 # CONFIG_PACKAGE_luci-i18n-squid-ca is not set
 # CONFIG_PACKAGE_luci-i18n-squid-cs is not set
 # CONFIG_PACKAGE_luci-i18n-squid-da is not set
-# CONFIG_PACKAGE_luci-i18n-squid-de is not set
+CONFIG_PACKAGE_luci-i18n-squid-de=m
 # CONFIG_PACKAGE_luci-i18n-squid-el is not set
-# CONFIG_PACKAGE_luci-i18n-squid-es is not set
+CONFIG_PACKAGE_luci-i18n-squid-es=m
 # CONFIG_PACKAGE_luci-i18n-squid-fi is not set
-# CONFIG_PACKAGE_luci-i18n-squid-fr is not set
+CONFIG_PACKAGE_luci-i18n-squid-fr=m
 # CONFIG_PACKAGE_luci-i18n-squid-ga is not set
 # CONFIG_PACKAGE_luci-i18n-squid-he is not set
 # CONFIG_PACKAGE_luci-i18n-squid-hi is not set
 # CONFIG_PACKAGE_luci-i18n-squid-hu is not set
-# CONFIG_PACKAGE_luci-i18n-squid-it is not set
-# CONFIG_PACKAGE_luci-i18n-squid-ja is not set
-# CONFIG_PACKAGE_luci-i18n-squid-ko is not set
+CONFIG_PACKAGE_luci-i18n-squid-it=m
+CONFIG_PACKAGE_luci-i18n-squid-ja=m
+CONFIG_PACKAGE_luci-i18n-squid-ko=m
 # CONFIG_PACKAGE_luci-i18n-squid-lt is not set
 # CONFIG_PACKAGE_luci-i18n-squid-mr is not set
 # CONFIG_PACKAGE_luci-i18n-squid-ms is not set
-# CONFIG_PACKAGE_luci-i18n-squid-nl is not set
+CONFIG_PACKAGE_luci-i18n-squid-nl=m
 # CONFIG_PACKAGE_luci-i18n-squid-no is not set
 # CONFIG_PACKAGE_luci-i18n-squid-pl is not set
 # CONFIG_PACKAGE_luci-i18n-squid-pt is not set
 # CONFIG_PACKAGE_luci-i18n-squid-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-squid-ro is not set
-# CONFIG_PACKAGE_luci-i18n-squid-ru is not set
+CONFIG_PACKAGE_luci-i18n-squid-ru=m
 # CONFIG_PACKAGE_luci-i18n-squid-sk is not set
 # CONFIG_PACKAGE_luci-i18n-squid-sv is not set
 # CONFIG_PACKAGE_luci-i18n-squid-ta is not set
 # CONFIG_PACKAGE_luci-i18n-squid-tr is not set
-# CONFIG_PACKAGE_luci-i18n-squid-uk is not set
+CONFIG_PACKAGE_luci-i18n-squid-uk=m
 # CONFIG_PACKAGE_luci-i18n-squid-vi is not set
 # CONFIG_PACKAGE_luci-i18n-squid-yua is not set
 CONFIG_PACKAGE_luci-i18n-squid-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-squid-zh-tw is not set
+CONFIG_PACKAGE_luci-i18n-squid-zh-tw=m
 CONFIG_PACKAGE_luci-i18n-tailscale-community-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-transmission-ar is not set
+CONFIG_PACKAGE_luci-i18n-transmission-ar=m
 # CONFIG_PACKAGE_luci-i18n-transmission-bg is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-bn is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-ca is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-cs is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-da is not set
-# CONFIG_PACKAGE_luci-i18n-transmission-de is not set
+CONFIG_PACKAGE_luci-i18n-transmission-de=m
 # CONFIG_PACKAGE_luci-i18n-transmission-el is not set
-# CONFIG_PACKAGE_luci-i18n-transmission-es is not set
+CONFIG_PACKAGE_luci-i18n-transmission-es=m
 # CONFIG_PACKAGE_luci-i18n-transmission-fi is not set
-# CONFIG_PACKAGE_luci-i18n-transmission-fr is not set
+CONFIG_PACKAGE_luci-i18n-transmission-fr=m
 # CONFIG_PACKAGE_luci-i18n-transmission-ga is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-he is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-hi is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-hu is not set
-# CONFIG_PACKAGE_luci-i18n-transmission-it is not set
-# CONFIG_PACKAGE_luci-i18n-transmission-ja is not set
-# CONFIG_PACKAGE_luci-i18n-transmission-ko is not set
+CONFIG_PACKAGE_luci-i18n-transmission-it=m
+CONFIG_PACKAGE_luci-i18n-transmission-ja=m
+CONFIG_PACKAGE_luci-i18n-transmission-ko=m
 # CONFIG_PACKAGE_luci-i18n-transmission-lt is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-mr is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-ms is not set
-# CONFIG_PACKAGE_luci-i18n-transmission-nl is not set
+CONFIG_PACKAGE_luci-i18n-transmission-nl=m
 # CONFIG_PACKAGE_luci-i18n-transmission-no is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-pl is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-pt is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-ro is not set
-# CONFIG_PACKAGE_luci-i18n-transmission-ru is not set
+CONFIG_PACKAGE_luci-i18n-transmission-ru=m
 # CONFIG_PACKAGE_luci-i18n-transmission-sk is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-sv is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-ta is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-tr is not set
-# CONFIG_PACKAGE_luci-i18n-transmission-uk is not set
+CONFIG_PACKAGE_luci-i18n-transmission-uk=m
 # CONFIG_PACKAGE_luci-i18n-transmission-vi is not set
 # CONFIG_PACKAGE_luci-i18n-transmission-yua is not set
 CONFIG_PACKAGE_luci-i18n-transmission-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-transmission-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-ttyd-ar is not set
+CONFIG_PACKAGE_luci-i18n-transmission-zh-tw=m
+CONFIG_PACKAGE_luci-i18n-ttyd-ar=m
 # CONFIG_PACKAGE_luci-i18n-ttyd-bg is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-bn is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-ca is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-cs is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-da is not set
-# CONFIG_PACKAGE_luci-i18n-ttyd-de is not set
+CONFIG_PACKAGE_luci-i18n-ttyd-de=m
 # CONFIG_PACKAGE_luci-i18n-ttyd-el is not set
-# CONFIG_PACKAGE_luci-i18n-ttyd-es is not set
+CONFIG_PACKAGE_luci-i18n-ttyd-es=m
 # CONFIG_PACKAGE_luci-i18n-ttyd-fi is not set
-# CONFIG_PACKAGE_luci-i18n-ttyd-fr is not set
+CONFIG_PACKAGE_luci-i18n-ttyd-fr=m
 # CONFIG_PACKAGE_luci-i18n-ttyd-ga is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-he is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-hi is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-hu is not set
-# CONFIG_PACKAGE_luci-i18n-ttyd-it is not set
-# CONFIG_PACKAGE_luci-i18n-ttyd-ja is not set
-# CONFIG_PACKAGE_luci-i18n-ttyd-ko is not set
+CONFIG_PACKAGE_luci-i18n-ttyd-it=m
+CONFIG_PACKAGE_luci-i18n-ttyd-ja=y
+CONFIG_PACKAGE_luci-i18n-ttyd-ko=m
 # CONFIG_PACKAGE_luci-i18n-ttyd-lt is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-mr is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-ms is not set
-# CONFIG_PACKAGE_luci-i18n-ttyd-nl is not set
+CONFIG_PACKAGE_luci-i18n-ttyd-nl=m
 # CONFIG_PACKAGE_luci-i18n-ttyd-no is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-pl is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-pt is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-ro is not set
-# CONFIG_PACKAGE_luci-i18n-ttyd-ru is not set
+CONFIG_PACKAGE_luci-i18n-ttyd-ru=m
 # CONFIG_PACKAGE_luci-i18n-ttyd-sk is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-sv is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-ta is not set
 # CONFIG_PACKAGE_luci-i18n-ttyd-tr is not set
-# CONFIG_PACKAGE_luci-i18n-ttyd-uk is not set
+CONFIG_PACKAGE_luci-i18n-ttyd-uk=m
 # CONFIG_PACKAGE_luci-i18n-ttyd-vi is not set
 CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-ttyd-zh-tw is not set
+CONFIG_PACKAGE_luci-i18n-ttyd-zh-tw=y
 CONFIG_PACKAGE_luci-i18n-turboacc-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-udpxy-ar is not set
+CONFIG_PACKAGE_luci-i18n-udpxy-ar=m
 # CONFIG_PACKAGE_luci-i18n-udpxy-bg is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-bn is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-ca is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-cs is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-da is not set
-# CONFIG_PACKAGE_luci-i18n-udpxy-de is not set
+CONFIG_PACKAGE_luci-i18n-udpxy-de=m
 # CONFIG_PACKAGE_luci-i18n-udpxy-el is not set
-# CONFIG_PACKAGE_luci-i18n-udpxy-es is not set
+CONFIG_PACKAGE_luci-i18n-udpxy-es=m
 # CONFIG_PACKAGE_luci-i18n-udpxy-fi is not set
-# CONFIG_PACKAGE_luci-i18n-udpxy-fr is not set
+CONFIG_PACKAGE_luci-i18n-udpxy-fr=m
 # CONFIG_PACKAGE_luci-i18n-udpxy-ga is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-he is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-hi is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-hu is not set
-# CONFIG_PACKAGE_luci-i18n-udpxy-it is not set
-# CONFIG_PACKAGE_luci-i18n-udpxy-ja is not set
-# CONFIG_PACKAGE_luci-i18n-udpxy-ko is not set
+CONFIG_PACKAGE_luci-i18n-udpxy-it=m
+CONFIG_PACKAGE_luci-i18n-udpxy-ja=y
+CONFIG_PACKAGE_luci-i18n-udpxy-ko=m
 # CONFIG_PACKAGE_luci-i18n-udpxy-lt is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-mr is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-ms is not set
-# CONFIG_PACKAGE_luci-i18n-udpxy-nl is not set
+CONFIG_PACKAGE_luci-i18n-udpxy-nl=m
 # CONFIG_PACKAGE_luci-i18n-udpxy-no is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-pl is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-pt is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-ro is not set
-# CONFIG_PACKAGE_luci-i18n-udpxy-ru is not set
+CONFIG_PACKAGE_luci-i18n-udpxy-ru=m
 # CONFIG_PACKAGE_luci-i18n-udpxy-sk is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-sv is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-ta is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-tr is not set
-# CONFIG_PACKAGE_luci-i18n-udpxy-uk is not set
+CONFIG_PACKAGE_luci-i18n-udpxy-uk=m
 # CONFIG_PACKAGE_luci-i18n-udpxy-vi is not set
 # CONFIG_PACKAGE_luci-i18n-udpxy-yua is not set
 CONFIG_PACKAGE_luci-i18n-udpxy-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-udpxy-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-upnp-ar is not set
+CONFIG_PACKAGE_luci-i18n-udpxy-zh-tw=y
+CONFIG_PACKAGE_luci-i18n-upnp-ar=m
 # CONFIG_PACKAGE_luci-i18n-upnp-bg is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-bn is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-ca is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-cs is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-da is not set
-# CONFIG_PACKAGE_luci-i18n-upnp-de is not set
+CONFIG_PACKAGE_luci-i18n-upnp-de=m
 # CONFIG_PACKAGE_luci-i18n-upnp-el is not set
-# CONFIG_PACKAGE_luci-i18n-upnp-es is not set
+CONFIG_PACKAGE_luci-i18n-upnp-es=m
 # CONFIG_PACKAGE_luci-i18n-upnp-fi is not set
-# CONFIG_PACKAGE_luci-i18n-upnp-fr is not set
+CONFIG_PACKAGE_luci-i18n-upnp-fr=m
 # CONFIG_PACKAGE_luci-i18n-upnp-ga is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-he is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-hi is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-hu is not set
-# CONFIG_PACKAGE_luci-i18n-upnp-it is not set
-# CONFIG_PACKAGE_luci-i18n-upnp-ja is not set
-# CONFIG_PACKAGE_luci-i18n-upnp-ko is not set
+CONFIG_PACKAGE_luci-i18n-upnp-it=m
+CONFIG_PACKAGE_luci-i18n-upnp-ja=y
+CONFIG_PACKAGE_luci-i18n-upnp-ko=m
 # CONFIG_PACKAGE_luci-i18n-upnp-lt is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-mr is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-ms is not set
-# CONFIG_PACKAGE_luci-i18n-upnp-nl is not set
+CONFIG_PACKAGE_luci-i18n-upnp-nl=m
 # CONFIG_PACKAGE_luci-i18n-upnp-no is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-pl is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-pt is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-ro is not set
-# CONFIG_PACKAGE_luci-i18n-upnp-ru is not set
+CONFIG_PACKAGE_luci-i18n-upnp-ru=m
 # CONFIG_PACKAGE_luci-i18n-upnp-sk is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-sv is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-ta is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-tr is not set
-# CONFIG_PACKAGE_luci-i18n-upnp-uk is not set
+CONFIG_PACKAGE_luci-i18n-upnp-uk=m
 # CONFIG_PACKAGE_luci-i18n-upnp-vi is not set
 # CONFIG_PACKAGE_luci-i18n-upnp-yua is not set
 CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-upnp-zh-tw is not set
+CONFIG_PACKAGE_luci-i18n-upnp-zh-tw=y
 CONFIG_PACKAGE_luci-i18n-usb-printer-zh-cn=m
 CONFIG_PACKAGE_luci-i18n-uugamebooster-zh-cn=m
 CONFIG_PACKAGE_luci-i18n-vlmcsd-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-vlmcsd-zh-tw is not set
+CONFIG_PACKAGE_luci-i18n-vlmcsd-zh-tw=m
 CONFIG_PACKAGE_luci-i18n-vsftpd-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-watchcat-ar is not set
+CONFIG_PACKAGE_luci-i18n-watchcat-ar=m
 # CONFIG_PACKAGE_luci-i18n-watchcat-bg is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-bn is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-ca is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-cs is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-da is not set
-# CONFIG_PACKAGE_luci-i18n-watchcat-de is not set
+CONFIG_PACKAGE_luci-i18n-watchcat-de=m
 # CONFIG_PACKAGE_luci-i18n-watchcat-el is not set
-# CONFIG_PACKAGE_luci-i18n-watchcat-es is not set
+CONFIG_PACKAGE_luci-i18n-watchcat-es=m
 # CONFIG_PACKAGE_luci-i18n-watchcat-fi is not set
-# CONFIG_PACKAGE_luci-i18n-watchcat-fr is not set
+CONFIG_PACKAGE_luci-i18n-watchcat-fr=m
 # CONFIG_PACKAGE_luci-i18n-watchcat-ga is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-he is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-hi is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-hu is not set
-# CONFIG_PACKAGE_luci-i18n-watchcat-it is not set
-# CONFIG_PACKAGE_luci-i18n-watchcat-ja is not set
-# CONFIG_PACKAGE_luci-i18n-watchcat-ko is not set
+CONFIG_PACKAGE_luci-i18n-watchcat-it=m
+CONFIG_PACKAGE_luci-i18n-watchcat-ja=y
+CONFIG_PACKAGE_luci-i18n-watchcat-ko=m
 # CONFIG_PACKAGE_luci-i18n-watchcat-lt is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-mr is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-ms is not set
-# CONFIG_PACKAGE_luci-i18n-watchcat-nl is not set
+CONFIG_PACKAGE_luci-i18n-watchcat-nl=m
 # CONFIG_PACKAGE_luci-i18n-watchcat-no is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-pl is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-pt is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-ro is not set
-# CONFIG_PACKAGE_luci-i18n-watchcat-ru is not set
+CONFIG_PACKAGE_luci-i18n-watchcat-ru=m
 # CONFIG_PACKAGE_luci-i18n-watchcat-sk is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-sv is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-ta is not set
 # CONFIG_PACKAGE_luci-i18n-watchcat-tr is not set
-# CONFIG_PACKAGE_luci-i18n-watchcat-uk is not set
+CONFIG_PACKAGE_luci-i18n-watchcat-uk=m
 # CONFIG_PACKAGE_luci-i18n-watchcat-vi is not set
 CONFIG_PACKAGE_luci-i18n-watchcat-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-watchcat-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-wifischedule-ar is not set
+CONFIG_PACKAGE_luci-i18n-watchcat-zh-tw=y
+CONFIG_PACKAGE_luci-i18n-wifischedule-ar=m
 # CONFIG_PACKAGE_luci-i18n-wifischedule-bg is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-bn is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-ca is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-cs is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-da is not set
-# CONFIG_PACKAGE_luci-i18n-wifischedule-de is not set
+CONFIG_PACKAGE_luci-i18n-wifischedule-de=m
 # CONFIG_PACKAGE_luci-i18n-wifischedule-el is not set
-# CONFIG_PACKAGE_luci-i18n-wifischedule-es is not set
+CONFIG_PACKAGE_luci-i18n-wifischedule-es=m
 # CONFIG_PACKAGE_luci-i18n-wifischedule-fa is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-fi is not set
-# CONFIG_PACKAGE_luci-i18n-wifischedule-fr is not set
+CONFIG_PACKAGE_luci-i18n-wifischedule-fr=m
 # CONFIG_PACKAGE_luci-i18n-wifischedule-ga is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-he is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-hi is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-hu is not set
-# CONFIG_PACKAGE_luci-i18n-wifischedule-it is not set
-# CONFIG_PACKAGE_luci-i18n-wifischedule-ja is not set
-# CONFIG_PACKAGE_luci-i18n-wifischedule-ko is not set
+CONFIG_PACKAGE_luci-i18n-wifischedule-it=m
+CONFIG_PACKAGE_luci-i18n-wifischedule-ja=y
+CONFIG_PACKAGE_luci-i18n-wifischedule-ko=m
 # CONFIG_PACKAGE_luci-i18n-wifischedule-lt is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-mr is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-ms is not set
-# CONFIG_PACKAGE_luci-i18n-wifischedule-nl is not set
+CONFIG_PACKAGE_luci-i18n-wifischedule-nl=m
 # CONFIG_PACKAGE_luci-i18n-wifischedule-no is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-pl is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-pt is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-ro is not set
-# CONFIG_PACKAGE_luci-i18n-wifischedule-ru is not set
+CONFIG_PACKAGE_luci-i18n-wifischedule-ru=m
 # CONFIG_PACKAGE_luci-i18n-wifischedule-sk is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-sv is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-ta is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-tr is not set
-# CONFIG_PACKAGE_luci-i18n-wifischedule-uk is not set
+CONFIG_PACKAGE_luci-i18n-wifischedule-uk=m
 # CONFIG_PACKAGE_luci-i18n-wifischedule-vi is not set
 # CONFIG_PACKAGE_luci-i18n-wifischedule-yua is not set
 CONFIG_PACKAGE_luci-i18n-wifischedule-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-wifischedule-zh-tw is not set
-# CONFIG_PACKAGE_luci-i18n-wol-ar is not set
+CONFIG_PACKAGE_luci-i18n-wifischedule-zh-tw=y
+CONFIG_PACKAGE_luci-i18n-wol-ar=m
 # CONFIG_PACKAGE_luci-i18n-wol-bg is not set
 # CONFIG_PACKAGE_luci-i18n-wol-bn is not set
 # CONFIG_PACKAGE_luci-i18n-wol-ca is not set
 # CONFIG_PACKAGE_luci-i18n-wol-cs is not set
 # CONFIG_PACKAGE_luci-i18n-wol-da is not set
-# CONFIG_PACKAGE_luci-i18n-wol-de is not set
+CONFIG_PACKAGE_luci-i18n-wol-de=m
 # CONFIG_PACKAGE_luci-i18n-wol-el is not set
-# CONFIG_PACKAGE_luci-i18n-wol-es is not set
+CONFIG_PACKAGE_luci-i18n-wol-es=m
 # CONFIG_PACKAGE_luci-i18n-wol-fa is not set
 # CONFIG_PACKAGE_luci-i18n-wol-fi is not set
-# CONFIG_PACKAGE_luci-i18n-wol-fr is not set
+CONFIG_PACKAGE_luci-i18n-wol-fr=m
 # CONFIG_PACKAGE_luci-i18n-wol-ga is not set
 # CONFIG_PACKAGE_luci-i18n-wol-he is not set
 # CONFIG_PACKAGE_luci-i18n-wol-hi is not set
 # CONFIG_PACKAGE_luci-i18n-wol-hu is not set
-# CONFIG_PACKAGE_luci-i18n-wol-it is not set
-# CONFIG_PACKAGE_luci-i18n-wol-ja is not set
-# CONFIG_PACKAGE_luci-i18n-wol-ko is not set
+CONFIG_PACKAGE_luci-i18n-wol-it=m
+CONFIG_PACKAGE_luci-i18n-wol-ja=y
+CONFIG_PACKAGE_luci-i18n-wol-ko=m
 # CONFIG_PACKAGE_luci-i18n-wol-lt is not set
 # CONFIG_PACKAGE_luci-i18n-wol-mr is not set
 # CONFIG_PACKAGE_luci-i18n-wol-ms is not set
-# CONFIG_PACKAGE_luci-i18n-wol-nl is not set
+CONFIG_PACKAGE_luci-i18n-wol-nl=m
 # CONFIG_PACKAGE_luci-i18n-wol-no is not set
 # CONFIG_PACKAGE_luci-i18n-wol-pl is not set
 # CONFIG_PACKAGE_luci-i18n-wol-pt is not set
 # CONFIG_PACKAGE_luci-i18n-wol-pt-br is not set
 # CONFIG_PACKAGE_luci-i18n-wol-ro is not set
-# CONFIG_PACKAGE_luci-i18n-wol-ru is not set
+CONFIG_PACKAGE_luci-i18n-wol-ru=m
 # CONFIG_PACKAGE_luci-i18n-wol-sk is not set
 # CONFIG_PACKAGE_luci-i18n-wol-sv is not set
 # CONFIG_PACKAGE_luci-i18n-wol-ta is not set
 # CONFIG_PACKAGE_luci-i18n-wol-tr is not set
-# CONFIG_PACKAGE_luci-i18n-wol-uk is not set
+CONFIG_PACKAGE_luci-i18n-wol-uk=m
 # CONFIG_PACKAGE_luci-i18n-wol-vi is not set
 # CONFIG_PACKAGE_luci-i18n-wol-yua is not set
 CONFIG_PACKAGE_luci-i18n-wol-zh-cn=y
-# CONFIG_PACKAGE_luci-i18n-wol-zh-tw is not set
+CONFIG_PACKAGE_luci-i18n-wol-zh-tw=y
 CONFIG_PACKAGE_luci-i18n-zerotier-zh-cn=m
-# CONFIG_PACKAGE_luci-i18n-zerotier-zh-tw is not set
+CONFIG_PACKAGE_luci-i18n-zerotier-zh-tw=m
 # end of LuCI
 
 #
@@ -8374,7 +8391,6 @@ CONFIG_PACKAGE_avahi-dbus-daemon=y
 # CONFIG_PACKAGE_bind-server is not set
 # CONFIG_BIND_JEMALLOC is not set
 # CONFIG_PACKAGE_bind-tools is not set
-CONFIG_PACKAGE_chinadns-ng=m
 # CONFIG_PACKAGE_ddns-go is not set
 CONFIG_PACKAGE_ddns-scripts=y
 # CONFIG_PACKAGE_ddns-scripts-aliyun is not set
@@ -8492,9 +8508,6 @@ CONFIG_PACKAGE_smartdns=m
 # CONFIG_PACKAGE_unbound-control-setup is not set
 # CONFIG_PACKAGE_unbound-daemon is not set
 # CONFIG_PACKAGE_unbound-host is not set
-CONFIG_PACKAGE_v2ray-geoip=m
-CONFIG_PACKAGE_v2ray-geosite=m
-# CONFIG_PACKAGE_v2ray-geosite-ir is not set
 CONFIG_PACKAGE_wsdd2=y
 # CONFIG_PACKAGE_zonestitcher is not set
 # end of IP Addresses and Names
@@ -9005,7 +9018,6 @@ CONFIG_PACKAGE_uqmi=y
 # CONFIG_PACKAGE_3proxy-mod-tlspr is not set
 # CONFIG_PACKAGE_3proxy-mod-udppm is not set
 # CONFIG_PACKAGE_apache is not set
-CONFIG_PACKAGE_brook=m
 CONFIG_PACKAGE_cgi-io=y
 # CONFIG_PACKAGE_clamav is not set
 CONFIG_PACKAGE_cloudflared=m
@@ -9390,7 +9402,6 @@ CONFIG_PACKAGE_mii-tool=m
 # CONFIG_PACKAGE_netsniff-ng is not set
 # CONFIG_PACKAGE_netstinky is not set
 # CONFIG_PACKAGE_nfdump is not set
-CONFIG_PACKAGE_nikki=m
 CONFIG_PACKAGE_nlbwmon=y
 # CONFIG_PACKAGE_noddos is not set
 # CONFIG_PACKAGE_noping is not set
@@ -9477,25 +9488,6 @@ CONFIG_PACKAGE_samba4-utils=y
 # CONFIG_PACKAGE_sctp-tools is not set
 # CONFIG_PACKAGE_ser2net is not set
 # CONFIG_PACKAGE_simple-adblock is not set
-CONFIG_PACKAGE_sing-box=m
-
-#
-# Select build options
-#
-CONFIG_SINGBOX_WITH_ACME=y
-CONFIG_SINGBOX_WITH_CLASH_API=y
-CONFIG_SINGBOX_WITH_DHCP=y
-CONFIG_SINGBOX_WITH_EMBEDDED_TOR=y
-CONFIG_SINGBOX_WITH_GRPC=y
-CONFIG_SINGBOX_WITH_GVISOR=y
-CONFIG_SINGBOX_WITH_QUIC=y
-CONFIG_SINGBOX_WITH_TAILSCALE=y
-CONFIG_SINGBOX_WITH_UTLS=y
-CONFIG_SINGBOX_WITH_V2RAY_API=y
-CONFIG_SINGBOX_WITH_WIREGUARD=y
-# end of Select build options
-
-CONFIG_PACKAGE_sing-box-tiny=m
 # CONFIG_PACKAGE_slirp4netns is not set
 # CONFIG_PACKAGE_smbinfo is not set
 # CONFIG_PACKAGE_snmp-mibs is not set
@@ -9586,8 +9578,6 @@ CONFIG_PACKAGE_wwan=y
 # CONFIG_PACKAGE_xdpdump is not set
 # CONFIG_PACKAGE_xfrm is not set
 # CONFIG_PACKAGE_xinetd is not set
-CONFIG_PACKAGE_xray-core=y
-# CONFIG_PACKAGE_xray-example is not set
 # CONFIG_PACKAGE_ztdns is not set
 # end of Network
 
@@ -9760,7 +9750,7 @@ CONFIG_PARTED_READLINE=y
 CONFIG_PARTED_LVM2=y
 # end of Configuration
 
-# CONFIG_PACKAGE_partx-utils is not set
+CONFIG_PACKAGE_partx-utils=y
 CONFIG_PACKAGE_sfdisk=y
 CONFIG_PACKAGE_sgdisk=y
 # CONFIG_PACKAGE_uvol is not set
@@ -9940,7 +9930,7 @@ CONFIG_PACKAGE_picocom=y
 # CONFIG_PACKAGE_rtty-openssl is not set
 # CONFIG_PACKAGE_rtty-wolfssl is not set
 # CONFIG_PACKAGE_screen is not set
-CONFIG_PACKAGE_script-utils=m
+CONFIG_PACKAGE_script-utils=y
 # CONFIG_PACKAGE_serialconsole is not set
 # CONFIG_PACKAGE_setterm is not set
 # CONFIG_PACKAGE_tio is not set
@@ -10177,7 +10167,7 @@ CONFIG_PACKAGE_coreutils-sort=m
 # CONFIG_PACKAGE_coreutils-split is not set
 # CONFIG_PACKAGE_coreutils-stat is not set
 # CONFIG_PACKAGE_coreutils-stdbuf is not set
-CONFIG_PACKAGE_coreutils-stty=m
+CONFIG_PACKAGE_coreutils-stty=y
 # CONFIG_PACKAGE_coreutils-sum is not set
 # CONFIG_PACKAGE_coreutils-sync is not set
 # CONFIG_PACKAGE_coreutils-tac is not set
@@ -10338,12 +10328,12 @@ CONFIG_PACKAGE_libjson-script=y
 # CONFIG_PACKAGE_lolcat is not set
 # CONFIG_PACKAGE_look is not set
 CONFIG_PACKAGE_losetup=y
-# CONFIG_PACKAGE_lpac is not set
+CONFIG_PACKAGE_lpac=y
 
 #
 # Configuration
 #
-CONFIG_LPAC_WITH_PCSC=y
+# CONFIG_LPAC_WITH_PCSC is not set
 CONFIG_LPAC_WITH_AT=y
 CONFIG_LPAC_WITH_UQMI=y
 CONFIG_LPAC_WITH_MBIM=y
@@ -10453,7 +10443,6 @@ CONFIG_PACKAGE_openssl-util=y
 CONFIG_PACKAGE_pcat-manager=y
 # CONFIG_PACKAGE_pcat-wifi-watchdog is not set
 # CONFIG_PACKAGE_pcat2-display-mini is not set
-# CONFIG_PACKAGE_pcat2-display-mini-nightly is not set
 CONFIG_PACKAGE_pciids=y
 # CONFIG_PACKAGE_pciutils is not set
 # CONFIG_PACKAGE_pcsc-tools is not set
@@ -10582,10 +10571,10 @@ CONFIG_PACKAGE_shellsync=y
 # CONFIG_PACKAGE_sipcalc is not set
 # CONFIG_PACKAGE_sispmctl is not set
 # CONFIG_PACKAGE_slide-switch is not set
-CONFIG_PACKAGE_smartd=m
+CONFIG_PACKAGE_smartd=y
 # CONFIG_PACKAGE_smartd-mail is not set
 CONFIG_PACKAGE_smartmontools=y
-CONFIG_PACKAGE_smartmontools-drivedb=m
+CONFIG_PACKAGE_smartmontools-drivedb=y
 CONFIG_PACKAGE_sms-tool=y
 # CONFIG_PACKAGE_smstools3 is not set
 # CONFIG_PACKAGE_sockread is not set

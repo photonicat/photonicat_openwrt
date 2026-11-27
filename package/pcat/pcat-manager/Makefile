@@ -2,12 +2,12 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=pcat-manager
 PKG_VERSION:=2.0.0
-PKG_RELEASE:=64
+PKG_RELEASE:=68
 
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=ssh://git@git.g77k.com/supercatexpert/pcat-manager.git
-PKG_SOURCE_DATE:=2026-09-23
-PKG_SOURCE_VERSION:=800104ff9292266916920d062458fb901eb6e01b
+PKG_SOURCE_URL:=https://github.com/photonicat/rockchip_rk3568_pcat_manager
+PKG_SOURCE_DATE:=2026-11-17
+PKG_SOURCE_VERSION:=a482b941bdbb0b303fbb4522a82cb843a086d32f
 
 PKG_LICENSE:=GPL-3.0
 PKG_LICENSE_FILES:=LICENSE
@@ -24,7 +24,7 @@ define Package/pcat-manager
   CATEGORY:=Utilities
   DEPENDS:=+glib2 +libjson-c +libusb-1.0
   TITLE:=PCat System Manager
-  URL:=https://git.g77k.com
+  URL:=https://github.com/photonicat/rockchip_rk3568_pcat_manager
   PROVIDES:=pcat-manager
 endef
 
@@ -45,6 +45,10 @@ define Package/pcat-manager/install
 	$(INSTALL_BIN) \
 		$(PKG_INSTALL_DIR)/usr/bin/fm350-mm \
 		$(1)/usr/bin/fm350-mm
+
+	$(INSTALL_BIN) \
+		$(PKG_INSTALL_DIR)/usr/bin/mt5700-mm \
+		$(1)/usr/bin/mt5700-mm
 
 
 	$(INSTALL_DIR) $(1)/etc

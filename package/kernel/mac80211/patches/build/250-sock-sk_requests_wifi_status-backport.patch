@@ -1,0 +1,12 @@
+--- a/backport-include/net/sock.h
++++ b/backport-include/net/sock.h
+@@ -24,7 +24,8 @@ static inline void backport_sk_error_rep
+ #define sk_error_report(sk) LINUX_BACKPORT(sk_error_report(sk))
+ #endif /* <= 5.14 */
+ 
+-#if LINUX_VERSION_IS_LESS(6,16,0)
++#if LINUX_VERSION_IS_LESS(6,16,0) && \
++    !(LINUX_VERSION_IS_GEQ(6,12,119) && LINUX_VERSION_IS_LESS(6,13,0))
+ static inline bool
+ sk_requests_wifi_status(struct sock *sk)
+ {

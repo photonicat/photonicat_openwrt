@@ -1,0 +1,144 @@
+#!/bin/sh
+# Turn the eMMC space past the rootfs into a data partition at /mnt/data.
+#
+# The image only defines p1 (boot) and p2 (rootfs), sized for the smallest
+# 4GB eMMC, so on most units the rest of the disk is unallocated. This adds
+# it as p3 (ext4, label "data") and mounts it via /etc/config/fstab.
+#
+# p3 survives sysupgrade: platform_do_upgrade compares only the partitions
+# the image defines, finds them unchanged, rewrites p1/p2 in place and
+# never touches the MBR entries. It does NOT survive a sysupgrade that
+# changes the p1/p2 layout, or "sysupgrade -p": both write the full image
+# and drop the p3 entry. The data is still on disk then, past the end of
+# the image, and as long as p2 ends where it did, this script re-creates
+# p3 at the same start sector on the next first boot, finds the old
+# filesystem and only mounts it.
+#
+# uci-defaults run on every first boot after a sysupgrade, so each step
+# checks before acting:
+#
+#   - p3 is only created when the disk is MBR with p1 and p2 and nothing
+#     after them, and at least MIN_MB is free.
+#   - p3 is only formatted when this script created it (PENDING marker)
+#     and it has no filesystem yet. A blank p3 made by hand is left alone.
+#   - fstab is only touched for a filesystem labelled "data". The entry
+#     `block detect` generates for it (/mnt/<dev>) is moved to /mnt/data;
+#     an entry the user wrote is kept as it is.
+#
+# sfdisk can only re-read the whole table, which fails while p2 is mounted,
+# so partx tells the kernel about p3. If that doesn't work, the script exits
+# non-zero, stays in /etc/uci-defaults, and finishes on the next boot, when
+# the kernel reads the new table.
+
+. /lib/functions.sh
+. /lib/upgrade/common.sh
+
+case "$(board_name)" in
+ariaboard,photonicat|ariaboard,photonicat2) ;;
+*) exit 0 ;;
+esac
+
+DATA_LABEL=data
+DATA_TARGET=/mnt/data
+MIN_MB=128
+PENDING=/etc/data-partition.pending
+
+log() {
+	logger -t data-partition "$*"
+}
+
+fs_field() { # <device> <field>
+	block info "$1" 2>/dev/null | sed -n "s/.* $2=\"\([^\"]*\)\".*/\1/p"
+}
+
+wait_partdevice() { # <var> <partn>
+	local i
+
+	for i in 1 2 3 4 5 6 7 8 9 10; do
+		export_partdevice "$1" "$2" && eval "[ -b /dev/\$$1 ]" && return 0
+		sleep 1
+	done
+	return 1
+}
+
+export_bootdevice && export_partdevice disk 0 || exit 0
+part_magic_efi "/dev/$disk" && exit 0
+
+get_partitions "/dev/$disk" datapart
+map=/tmp/partmap.datapart
+[ -f "$map" ] || exit 0
+parts="$(awk '{ printf "%s", $1 }' "$map")"
+p2_end="$(awk '$1 == 2 { print $2 + $3 }' "$map")"
+rm -f "$map"
+
+case "$parts" in
+12)
+	disk_size="$(cat "/sys/class/block/$disk/size")"
+	# MBR addresses at most 2^32 sectors.
+	[ "$disk_size" -gt 4294967295 ] && disk_size=4294967295
+	start=$(( (p2_end + 2047) / 2048 * 2048 ))
+	size=$(( (disk_size - start) / 2048 * 2048 ))
+	if [ "$size" -lt $((MIN_MB * 2048)) ]; then
+		log "only $(( (disk_size - p2_end) / 2048 )) MiB free after rootfs, not creating a data partition"
+		exit 0
+	fi
+
+	log "creating /dev/${disk}p3: start=$start size=$size ($((size / 2048)) MiB)"
+	echo "start=$start, size=$size, type=83" | \
+		sfdisk --quiet --no-reread --no-tell-kernel --append "/dev/$disk" || {
+		log "sfdisk failed"
+		exit 0
+	}
+	touch "$PENDING"
+	sync
+
+	if ! partx -a -n 3 "/dev/$disk" 2>/dev/null; then
+		log "kernel not told about the new partition, finishing on next boot"
+		exit 1
+	fi
+	;;
+123) ;;
+*) exit 0 ;;
+esac
+
+wait_partdevice part 3 || {
+	log "p3 is in the partition table but not visible to the kernel yet, finishing on next boot"
+	exit 1
+}
+
+if [ -z "$(fs_field "/dev/$part" TYPE)" ]; then
+	[ -f "$PENDING" ] || {
+		log "/dev/$part has no filesystem and was not created here, leaving it alone"
+		exit 0
+	}
+	log "formatting /dev/$part as ext4"
+	mkfs.ext4 -q -F -L "$DATA_LABEL" "/dev/$part" || {
+		log "mkfs.ext4 failed, retrying on next boot"
+		exit 1
+	}
+fi
+rm -f "$PENDING"
+
+[ "$(fs_field "/dev/$part" LABEL)" = "$DATA_LABEL" ] || exit 0
+uuid="$(fs_field "/dev/$part" UUID)"
+[ -n "$uuid" ] || exit 0
+
+[ -f /etc/config/fstab ] || touch /etc/config/fstab
+found=""
+for section in $(uci -q show fstab | sed -n 's/^fstab\.\([^.=]*\)=mount$/\1/p'); do
+	[ "$(uci -q get "fstab.$section.uuid")" = "$uuid" ] || continue
+	found=1
+	[ "$(uci -q get "fstab.$section.target")" = "/mnt/$part" ] || continue
+	uci -q set "fstab.$section.target=$DATA_TARGET"
+	uci -q set "fstab.$section.enabled=1"
+done
+if [ -z "$found" ]; then
+	section="$(uci -q add fstab mount)"
+	uci -q set "fstab.$section.uuid=$uuid"
+	uci -q set "fstab.$section.target=$DATA_TARGET"
+	uci -q set "fstab.$section.enabled=1"
+fi
+uci -q commit fstab
+mkdir -p "$DATA_TARGET"
+
+exit 0

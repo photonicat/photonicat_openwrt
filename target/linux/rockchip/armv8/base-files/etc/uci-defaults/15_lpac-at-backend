@@ -1,0 +1,26 @@
+#!/bin/sh
+# Point lpac (eSIM / eUICC profile manager) at the modem's AT port.
+#
+# The lpac package defaults to its uqmi backend, which cannot work here:
+# quectel-cm owns /dev/cdc-wdm0 without a qmi proxy, so a second QMI client
+# (uqmi --get-client-id uim) never gets an answer and lpac hangs. The uqmi
+# backend in the packages feed also reads LPAC_QMI_DEV while /usr/bin/lpac
+# exports LPAC_APDU_QMI_DEVICE, so it would run "uqmi -d (null)" anyway.
+#
+# The AT backend uses AT+CCHO/AT+CGLA/AT+CCHC on the Quectel AT port
+# (ttyUSB2 on Quectel modules), which nothing else keeps open: pcat-manager-web
+# holds ttyUSB1/ttyUSB3. Verified on a photonicat2 with an RM500Q-GL.
+#
+# Only an untouched default is changed, so a backend picked by the user
+# survives.
+
+[ -f /etc/config/lpac ] || exit 0
+[ "$(uci -q get lpac.global.apdu_backend)" = "uqmi" ] || exit 0
+
+uci -q batch <<-EOF >/dev/null
+	set lpac.global.apdu_backend=at
+	set lpac.at.device=/dev/ttyUSB2
+	commit lpac
+EOF
+
+exit 0

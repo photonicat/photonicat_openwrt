@@ -250,8 +250,8 @@
 	battery: battery {
 		compatible = "simple-battery";
 		device-chemistry = "lithium-ion";
-		voltage-min-design-microvolt = <4100000>;
-		voltage-max-design-microvolt = <3450000>;
+		voltage-min-design-microvolt = <3560000>;
+		voltage-max-design-microvolt = <4100000>;
 		ocv-capacity-celsius = <20>;
 		ocv-capacity-table-0 =  <4100000 100>, <4070000 95>, <4040000 90>, <4010000 85>,
 					<3980000 80>, <3950000 75>, <3920000 70>, <3895000 65>,
@@ -309,7 +309,7 @@
 
 &gmac1 {
 	assigned-clocks = <&cru SCLK_GMAC1_RX_TX>, <&cru SCLK_GMAC1>;
-	assigned-clock-parents = <&cru SCLK_GMAC1_RGMII_SPEED>;
+	assigned-clock-parents = <&cru SCLK_GMAC1_RGMII_SPEED>, <&cru CLK_MAC1_2TOP>;
 	assigned-clock-rates = <0>, <125000000>;
 	clock_in_out = "output";
 	phy-handle = <&rgmii_phy>;

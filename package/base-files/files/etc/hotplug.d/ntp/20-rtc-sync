@@ -1,0 +1,25 @@
+#!/bin/sh
+# Write system time to the hardware RTC(s) once NTP has synchronized.
+#
+# busybox ntpd invokes hotplug with ACTION=stratum|step|periodic|unsync and
+# exports "stratum" (16 = unsynchronized). Other NTP clients (chrony, ntpd)
+# only send ACTION=stratum without a stratum value once they are synced.
+
+case "$ACTION" in
+	stratum|step|periodic) ;;
+	*) exit 0 ;;
+esac
+
+[ -n "$stratum" ] && [ "$stratum" -ge 16 ] 2>/dev/null && exit 0
+
+[ -x /sbin/hwclock ] || exit 0
+
+for rtc in /dev/rtc[0-9]*; do
+	[ -c "$rtc" ] || continue
+	if /sbin/hwclock -w -u -f "$rtc" 2>/dev/null; then
+		[ "$ACTION" = "periodic" ] || \
+			logger -t rtc-sync "NTP synced (stratum ${stratum:-?}), saved '$(date)' to $rtc"
+	else
+		logger -t rtc-sync "failed to write time to $rtc"
+	fi
+done

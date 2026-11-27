@@ -37,7 +37,7 @@
 +obj-$(CONFIG_PHOTONICAT_PM) += photonicat-pm.o
 --- /dev/null
 +++ b/drivers/staging/photonicat-pm/photonicat-pm.c
-@@ -0,0 +1,1582 @@
+@@ -0,0 +1,1586 @@
 +// SPDX-License-Identifier: GPL-2.0-or-later
 +/*
 + * Copyright (c) 2025, Kyosuke Nekoyashiki <supercatexpert@gmail.com>
@@ -944,6 +944,10 @@
 +	serdev = container_of(dev, struct serdev_device, dev);
 +	pm_data = serdev_device_get_drvdata(serdev);
 +
++	/* PMU only accepts years in range 2020~2099 */
++	if (t->tm_year < 120 || t->tm_year > 199)
++		return -ERANGE;
++
 +	y = t->tm_year + 1900;
 +	date_data[0] = y & 0xFF;
 +	date_data[1] = (y >> 8) & 0xFF;
@@ -1000,7 +1004,7 @@
 +		return ret;
 +	}
 +		
-+	pm_data->rtc->range_min = RTC_TIMESTAMP_BEGIN_2000;
++	pm_data->rtc->range_min = mktime64(2020, 1, 1, 0, 0, 0);
 +	pm_data->rtc->range_max = RTC_TIMESTAMP_END_2099;
 +	pm_data->rtc->ops = &pcat_pm_rtcops;
 +	pm_data->rtc_status = 2;

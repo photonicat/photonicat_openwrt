@@ -1,0 +1,10 @@
+# CONFIG_TARGET_PREINIT_TIMEOUT is an int, so 00_preinit.conf cannot express a
+# wait shorter than a second and the failsafe prompt costs a full second of
+# every boot. 30_failsafe_wait takes a fractional value through its sub-second
+# path, so set one here, after 00_preinit.conf has been sourced.
+#
+# 300ms still catches a key that is held or repeated, which is how failsafe is
+# entered on a board that boots this fast anyway. Needs busybox with
+# FLOAT_DURATION for the fractional sleep; without it the wait falls back to
+# one second.
+fs_failsafe_wait_timeout=0.3

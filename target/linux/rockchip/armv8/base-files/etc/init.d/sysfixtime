@@ -8,11 +8,23 @@ RTC_DEV=/dev/rtc0
 HWCLOCK=/sbin/hwclock
 
 boot() {
-	start && exit 0
+	start
 
-	#local maxtime="$(maxtime)"
-	#local curtime="$(date +%s)"
-	#[ $curtime -lt $maxtime ] && date -s @$maxtime
+	# The RTC is the PMU's clock. It restarts at 2020-01-01 when the PMU
+	# loses power or is reflashed, and the system would boot into that time:
+	# logs, power events and schedules then carry it until NTP answers, and
+	# with no uplink they keep it. The newest file under /etc is a time the
+	# system has certainly seen, so never start earlier than that. The RTC
+	# gets the same time, so the PMU's own schedules do not run from 2020
+	# either; NTP corrects both once it syncs (hotplug.d/ntp/20-rtc-sync).
+	local maxtime="$(maxtime)"
+	local curtime="$(date +%s)"
+	if [ -n "$maxtime" ] && [ "$curtime" -lt "$maxtime" ]; then
+		date -s "@$maxtime" >/dev/null
+		save
+		echo "sysfixtime: RTC time was older than the system (epoch $curtime), using the newest /etc file time (epoch $maxtime)" > /dev/kmsg
+	fi
+	return 0
 }
 
 start() {
@@ -20,8 +32,11 @@ start() {
 }
 
 stop() {
-	[ -e "$RTC_DEV" ] && [ -e "$HWCLOCK" ] && $HWCLOCK -w -u -f $RTC_DEV && \
-		logger -t sysfixtime "saved '$(date)' to $RTC_DEV"
+	save && logger -t sysfixtime "saved '$(date)' to $RTC_DEV"
+}
+
+save() {
+	[ -e "$RTC_DEV" ] && [ -e "$HWCLOCK" ] && $HWCLOCK -w -u -f $RTC_DEV
 }
 
 maxtime() {

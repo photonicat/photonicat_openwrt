@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=mt76
-PKG_RELEASE=2
+PKG_RELEASE:=3
 
 PKG_LICENSE:=BSD-3-Clause-Clear
 PKG_LICENSE_FILES:=
@@ -518,19 +518,13 @@ ifdef CONFIG_PACKAGE_kmod-mt7925e
   PKG_MAKE_FLAGS += CONFIG_MT7925E=m
 endif
 
-# mt76 has ~217 objects to build. Under the shared jobserver it ends up with
-# roughly one token while the rest of the -j24 pool is spread across smaller
-# packages, so it compiled fully serially (116s at 1.0x cores). Ask for an
-# explicit job count instead; MT76_JOBS is overridable.
-MT76_JOBS ?= -j$(shell nproc 2>/dev/null || echo 4)
-
 define Build/Compile
-	+$(KERNEL_MAKE) $(MT76_JOBS) \
+	+$(KERNEL_MAKE) $(PKG_JOBS) \
 		$(PKG_MAKE_FLAGS) \
 		M="$(PKG_BUILD_DIR)" \
 		NOSTDINC_FLAGS="$(NOSTDINC_FLAGS)" \
 		modules
-	+$(MAKE) $(MT76_JOBS) -C $(PKG_BUILD_DIR)/tools
+	$(MAKE) -C $(PKG_BUILD_DIR)/tools
 endef
 
 define Build/Install

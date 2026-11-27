@@ -1,6 +1,10 @@
+Keep the legacy embedded dummy-netdev API without resetting allocated devices.
+alloc_netdev_mqs() initializes address lists before invoking its setup callback.
+The legacy memset must never run as that callback.
+
 --- a/include/linux/netdevice.h
 +++ b/include/linux/netdevice.h
-@@ -3417,6 +3417,7 @@ static inline void unregister_netdevice(
+@@ -3442,6 +3442,7 @@
  
  int netdev_refcnt_read(const struct net_device *dev);
  void free_netdev(struct net_device *dev);
@@ -10,20 +14,39 @@
  					 struct sk_buff *skb,
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -11445,7 +11445,7 @@ EXPORT_SYMBOL(register_netdevice);
+@@ -11502,7 +11502,7 @@
   * The setup steps dummy netdevs need which normal netdevs get by going
   * through register_netdevice().
   */
 -static void init_dummy_netdev(struct net_device *dev)
-+void init_dummy_netdev(struct net_device *dev)
++static void setup_dummy_netdev(struct net_device *dev)
  {
  	/* make sure we BUG if trying to hit standard
  	 * register/unregister code path
-@@ -11461,6 +11461,7 @@ static void init_dummy_netdev(struct net
- 	 * its refcount.
+@@ -11519,6 +11519,17 @@
  	 */
  }
-+EXPORT_SYMBOL_GPL(init_dummy_netdev);
  
++/* Legacy callers own storage; allocator callbacks must preserve core state. */
++void init_dummy_netdev(struct net_device *dev)
++{
++	memset(dev, 0, sizeof(struct net_device));
++	INIT_LIST_HEAD(&dev->napi_list);
++	mutex_init(&dev->lock);
++	dev_net_set(dev, &init_net);
++	setup_dummy_netdev(dev);
++}
++EXPORT_SYMBOL_GPL(init_dummy_netdev);
++
  /**
   *	register_netdev	- register a network device
+  *	@dev: device to register
+@@ -12235,7 +12246,7 @@
+ struct net_device *alloc_netdev_dummy(int sizeof_priv)
+ {
+ 	return alloc_netdev(sizeof_priv, "dummy#", NET_NAME_UNKNOWN,
+-			    init_dummy_netdev);
++			    setup_dummy_netdev);
+ }
+ EXPORT_SYMBOL_GPL(alloc_netdev_dummy);
+ 

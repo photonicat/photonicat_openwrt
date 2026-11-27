@@ -9,12 +9,12 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=pcat2-display-mini
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=88
+PKG_RELEASE:=89
 
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://github.com/photonicat/photonicat2_mini_display
-PKG_SOURCE_DATE:=2026-08-26
-PKG_SOURCE_VERSION:=bd1e054b1e874d9846875e65abcf807a8784643c
+PKG_SOURCE_DATE:=2026-11-04
+PKG_SOURCE_VERSION:=a13b0fa01656e547a61140085740e15b3605ca8a
 
 PKG_LICENSE:=GPL-3.0
 PKG_LICENSE_FILES:=LICENSE
@@ -67,7 +67,7 @@ define Package/pcat2-display-mini
   CATEGORY:=Utilities
   DEPENDS:=$(GO_ARCH_DEPENDS)
   PROVIDES:=pcat2-display-mini
-  URL:=https://git.g77k.com/yiling.cao/photonicat2_display_go.git
+  URL:=https://github.com/photonicat/photonicat2_mini_display
 endef
 
 define Package/pcat2-display-mini/description

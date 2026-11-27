@@ -1,6 +1,54 @@
 # Copyright (C) 2006-2010 OpenWrt.org
 # Copyright (C) 2010 Vertical Communications
 
+# Sub-second variant of fs_wait_for_key. `read -t` only understands whole
+# seconds, so instead of a timed read this starts a plain blocking read per
+# console and bounds the whole wait with a fractional sleep, which busybox
+# does support once built with FLOAT_DURATION. If that support is missing the
+# fractional sleep fails immediately; fall back to a whole second then, so the
+# board still gets a failsafe window instead of silently losing it.
+fs_wait_for_key_subsec () {
+	local key="$1"
+	local msg="$2"
+	local timeout="$3"
+	local readers=""
+	local keypressed=1
+	local keypress_true="$(mktemp)"
+
+	[ -n "$keypress_true" ] || keypress_true=/tmp/.keypress_true
+	: > "$keypress_true"
+
+	local consoles="$(sed -e 's/ /\n/g' /proc/cmdline | grep '^console=' | sed -e 's/^console=//' -e 's/,.*//')"
+	[ -n "$consoles" ] || consoles=console
+	for console in $consoles; do
+		[ -c "/dev/$console" ] || continue
+		[ "$pi_preinit_no_failsafe" != "y" ] && echo "Press the [$key] key and hit [enter] $msg" > "/dev/$console"
+		echo "Press the [1], [2], [3] or [4] key and hit [enter] to select the debug level" > "/dev/$console"
+		{
+			read do_keypress < "/dev/$console"
+			case "$do_keypress" in
+			$key)
+				echo "true" > "$keypress_true"
+				;;
+			1 | 2 | 3 | 4)
+				echo "$do_keypress" > /tmp/debug_level
+				;;
+			esac
+		} &
+		readers="$readers $!"
+	done
+
+	# /bin/sleep, not the ash builtin: the builtin returns as soon as any
+	# background reader exits (SIGCHLD), which would end the wait early.
+	/bin/sleep "$timeout" 2>/dev/null || /bin/sleep 1
+	[ -n "$readers" ] && kill $readers 2>/dev/null
+
+	[ "$(cat "$keypress_true")" = "true" ] && keypressed=0
+	rm -f "$keypress_true"
+
+	return $keypressed
+}
+
 fs_wait_for_key () {
 	local timeout=$3
 	local timer
@@ -25,6 +73,14 @@ fs_wait_for_key () {
 	trap "echo 'true' >$keypress_true; lock -u $keypress_wait ; rm -f $keypress_wait" USR1
 
 	[ -n "$timeout" ] || timeout=1
+	# A fractional timeout cannot go through the integer countdown below, and
+	# would blow up the arithmetic test on the next line.
+	case "$timeout" in
+	*.*)
+		fs_wait_for_key_subsec "$1" "$2" "$timeout"
+		return $?
+		;;
+	esac
 	[ $timeout -ge 1 ] || timeout=1
 	timer=$timeout
 	lock $keypress_wait

@@ -2,7 +2,7 @@
 import { readfile } from "fs";
 import * as uci from 'uci';
 
-const bands_order = [ "6G", "5G", "2G" ];
+const bands_order = [ "60G", "6G", "5G", "2G" ];
 const htmode_order = [ "EHT", "HE", "VHT", "HT" ];
 
 let board = json(readfile("/etc/board.json"));
@@ -80,7 +80,7 @@ for (let phy_name, phy in board.wlan) {
 
 		let country, encryption, defaults, num_global_macaddr;
 		if (band_name == '6g') {
-			country = 'US';
+			country = '00';
 			encryption = 'owe';
 		} else {
 			encryption = 'none';
